@@ -1,8 +1,26 @@
 // Ponte Firebase Realtime Database para os Tablets (substitui o PeerJS)
-// Cole abaixo a URL do seu Firebase Realtime Database (entre as aspas):
-const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com/";
+// Usa Autenticação Anônima do Firebase + Regras por dispositivo (veja database.rules.json).
+// Configuração do app Web do Firebase:
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDKV7gsjnSGCz7gCwtANfaqaVx2l112Pt4",
+  authDomain: "tabuada-970e8.firebaseapp.com",
+  databaseURL: "https://tabuada-970e8-default-rtdb.firebaseio.com",
+  projectId: "tabuada-970e8",
+  storageBucket: "tabuada-970e8.firebasestorage.app",
+  messagingSenderId: "22456937171",
+  appId: "1:22456937171:web:bf064436af3bcb44ec0226"
+};
 
 (function () {
+  var _authPromise = null;
+  var _shownAlerts = {};
+
+  function alertOnce(key, message) {
+    if (_shownAlerts[key]) return;
+    _shownAlerts[key] = true;
+    alert(message);
+  }
+
   function cleanData(obj) {
     return JSON.parse(JSON.stringify(obj === undefined ? null : obj));
   }
@@ -20,15 +38,64 @@ const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com
     });
   };
 
-  function getDb() {
-    const url = String(FIREBASE_DATABASE_URL || "").trim().replace(/\/+$/, "");
-    if (!url || url.indexOf("COLE_AQUI") !== -1 || !url.startsWith("https://")) {
-      return null;
+  function getFirebase() {
+    if (typeof firebase === "undefined" || typeof firebase.database !== "function") {
+      return { error: "sdk-missing" };
     }
+    if (typeof firebase.auth !== "function") {
+      return { error: "auth-sdk-missing" };
+    }
+
+    var apiKey = String(FIREBASE_CONFIG.apiKey || "").trim();
+    var dbUrl = String(FIREBASE_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
+
+    if (!dbUrl || dbUrl.indexOf("COLE_") !== -1 || !dbUrl.startsWith("https://")) {
+      return { error: "missing-db-url" };
+    }
+    if (!apiKey || apiKey.indexOf("COLE_") !== -1) {
+      return { error: "missing-api-key" };
+    }
+
     if (!firebase.apps.length) {
-      firebase.initializeApp({ databaseURL: url });
+      firebase.initializeApp({
+        apiKey: apiKey,
+        authDomain: String(FIREBASE_CONFIG.authDomain || "").trim(),
+        databaseURL: dbUrl,
+        projectId: String(FIREBASE_CONFIG.projectId || "").trim(),
+        storageBucket: String(FIREBASE_CONFIG.storageBucket || "").trim(),
+        messagingSenderId: String(FIREBASE_CONFIG.messagingSenderId || "").trim(),
+        appId: String(FIREBASE_CONFIG.appId || "").trim()
+      });
     }
-    return firebase.database();
+    return { db: firebase.database(), auth: firebase.auth() };
+  }
+
+  function ensureAuth(auth) {
+    if (auth.currentUser && auth.currentUser.uid) {
+      return Promise.resolve(auth.currentUser.uid);
+    }
+    if (_authPromise) return _authPromise;
+
+    _authPromise = new Promise(function (resolve, reject) {
+      var unsub = auth.onAuthStateChanged(function (user) {
+        unsub();
+        if (user && user.uid) {
+          resolve(user.uid);
+        } else {
+          auth.signInAnonymously().then(function (cred) {
+            resolve(cred.user.uid);
+          }).catch(reject);
+        }
+      }, function (err) {
+        unsub();
+        reject(err);
+      });
+    }).catch(function (err) {
+      _authPromise = null;
+      throw err;
+    });
+
+    return _authPromise;
   }
 
   // Conexão no lado do Operador (Host)
@@ -43,10 +110,10 @@ const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com
   }
   HostConn.prototype = Object.create(Emitter.prototype);
   HostConn.prototype._start = function () {
-    const self = this;
+    var self = this;
     this._onOutbox = function (snap) {
       if (self._closed) return;
-      const val = snap.val();
+      var val = snap.val();
       snap.ref.remove().catch(function () {});
       if (val !== null) self._emit("data", val);
     };
@@ -77,10 +144,11 @@ const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com
   };
 
   // Conexão no lado do Tablet (Cliente)
-  function ClientConn(db, roomId) {
+  function ClientConn(db, roomId, uid) {
     Emitter.call(this);
     this.open = false;
     this._db = db;
+    this._uid = uid;
     this._roomRef = db.ref("tabuada_salas/" + roomId);
     this._hostRef = this._roomRef.child("host");
     this._clientId = "tb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
@@ -88,46 +156,66 @@ const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com
     this._inboxRef = this._clientRef.child("inbox");
     this._outboxRef = this._clientRef.child("outbox");
     this._connectedSession = null;
+    this._attaching = false;
     this._closed = false;
 
-    const self = this;
+    var self = this;
     this._onHost = function (snap) {
       if (self._closed) return;
-      const host = snap.val();
+      var host = snap.val();
       if (host && host.online && host.session) {
-        if (!self.open) {
+        if (!self.open && !self._attaching) {
+          self._attaching = true;
           self._connectedSession = host.session;
           self._attachClient(host.session);
-        } else if (self._connectedSession !== host.session) {
+        } else if (self.open && self._connectedSession !== host.session) {
           self.close();
         }
-      } else if (self.open) {
+      } else if (self.open || self._attaching) {
         self.close();
       }
     };
     this._hostRef.on("value", this._onHost, function (err) {
       if (err && err.code === "PERMISSION_DENIED") {
-        alert("Permissão negada no Firebase! Verifique se o Realtime Database está em Modo de Teste.");
+        alertOnce(
+          "client-perm-denied",
+          "Permissão negada no Firebase! Verifique se as regras de database.rules.json foram publicadas no Realtime Database."
+        );
       }
       self._emit("error", err);
     });
   }
   ClientConn.prototype = Object.create(Emitter.prototype);
   ClientConn.prototype._attachClient = function (session) {
-    const self = this;
-    this._clientRef.onDisconnect().remove();
-    this._clientRef.set({ online: true, session: session }).then(function () {
-      if (self._closed) return;
+    var self = this;
+    this._clientRef.set({
+      online: true,
+      session: session,
+      uid: this._uid
+    }).then(function () {
+      if (self._closed) {
+        self._clientRef.remove().catch(function () {});
+        return;
+      }
+      self._clientRef.onDisconnect().remove();
       self._onInbox = function (snap) {
         if (self._closed) return;
-        const val = snap.val();
+        var val = snap.val();
         snap.ref.remove().catch(function () {});
         if (val !== null) self._emit("data", val);
       };
       self._inboxRef.on("child_added", self._onInbox);
+      self._attaching = false;
       self.open = true;
       self._emit("open");
     }).catch(function (err) {
+      self._attaching = false;
+      if (err && err.code === "PERMISSION_DENIED") {
+        alertOnce(
+          "client-attach-denied",
+          "Permissão negada ao conectar tablet no Firebase! Verifique se as regras de database.rules.json estão publicadas."
+        );
+      }
       self._emit("error", err);
     });
   };
@@ -140,7 +228,7 @@ const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com
   ClientConn.prototype.close = function (silent) {
     if (this._closed) return;
     this._closed = true;
-    const wasOpen = this.open;
+    var wasOpen = this.open;
     this.open = false;
     if (this._onHost) this._hostRef.off("value", this._onHost);
     if (this._onInbox) this._inboxRef.off("child_added", this._onInbox);
@@ -156,74 +244,122 @@ const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com
     this.disconnected = false;
     this._hostConns = {};
     this._lastClientConn = null;
+    this._uid = null;
 
-    const db = getDb();
-    if (!db) {
-      const self = this;
+    var self = this;
+    var fb = getFirebase();
+    if (fb.error) {
       setTimeout(function () {
-        alert("Cole a URL do Firebase Realtime Database na linha 3 do arquivo firebase-bridge.js!");
-        self._emit("error", { type: "missing-config" });
+        if (self.destroyed) return;
+        if (fb.error === "missing-api-key") {
+          alertOnce(
+            "missing-api-key",
+            "Cole a apiKey do seu app Web do Firebase na propriedade FIREBASE_CONFIG.apiKey do arquivo firebase-bridge.js!"
+          );
+        } else if (fb.error === "missing-db-url") {
+          alertOnce(
+            "missing-db-url",
+            "Cole a URL do Firebase Realtime Database em FIREBASE_CONFIG.databaseURL no arquivo firebase-bridge.js!"
+          );
+        } else if (fb.error === "auth-sdk-missing") {
+          alertOnce(
+            "auth-sdk-missing",
+            "SDK firebase-auth-compat.js não foi carregado. Atualize a página (Ctrl+F5)."
+          );
+        }
+        self._emit("error", { type: fb.error });
       }, 150);
       return;
     }
-    this._db = db;
 
-    if (this.id) {
-      this._startHost();
-    } else {
-      const self = this;
-      setTimeout(function () {
-        if (!self.destroyed) self._emit("open", "client");
-      }, 50);
-    }
+    this._db = fb.db;
+    this._auth = fb.auth;
+
+    ensureAuth(this._auth).then(function (uid) {
+      if (self.destroyed) return;
+      self._uid = uid;
+      if (self.id) {
+        self._startHost();
+      } else {
+        self._emit("open", "client");
+      }
+    }).catch(function (err) {
+      if (self.destroyed) return;
+      var code = (err && err.code) ? String(err.code) : "";
+      if (code === "auth/operation-not-allowed" || code === "auth/admin-restricted-operation") {
+        alertOnce(
+          "anon-disabled",
+          "Ative o login Anônimo no Console do Firebase (Authentication > Sign-in method > Anônimo > Ativar)."
+        );
+      } else if (code.indexOf("api-key-not-valid") !== -1) {
+        alertOnce(
+          "invalid-api-key",
+          "A apiKey configurada em firebase-bridge.js é inválida. Verifique em Configurações do Projeto no Firebase."
+        );
+      } else {
+        console.error("Erro na autenticação anônima do Firebase:", err);
+      }
+      self._emit("error", { type: "auth-error", code: code, message: err && err.message });
+    });
   }
   FirebasePeer.prototype = Object.create(Emitter.prototype);
 
   FirebasePeer.prototype._startHost = function () {
-    const self = this;
-    const roomRef = this._db.ref("tabuada_salas/" + this.id);
-    const hostRef = roomRef.child("host");
-    const clientsRef = roomRef.child("clients");
-    const session = Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    var self = this;
+    var roomRef = this._db.ref("tabuada_salas/" + this.id);
+    var hostRef = roomRef.child("host");
+    var clientsRef = roomRef.child("clients");
+    var session = Date.now() + "_" + Math.random().toString(36).slice(2, 7);
 
     this._roomRef = roomRef;
     this._hostRef = hostRef;
     this._clientsRef = clientsRef;
 
-    clientsRef.remove().catch(function () {}).finally(function () {
-      if (self.destroyed) return;
+    hostRef.set({
+      online: true,
+      session: session,
+      uid: this._uid
+    }).then(function () {
+      if (self.destroyed) {
+        hostRef.remove().catch(function () {});
+        return;
+      }
       hostRef.onDisconnect().remove();
-      hostRef.set({ online: true, session: session }).then(function () {
+      return clientsRef.remove().catch(function () {});
+    }).then(function () {
+      if (self.destroyed) return;
+
+      self._onClientAdded = function (snap) {
         if (self.destroyed) return;
+        var cid = snap.key;
+        var val = snap.val();
+        if (!val || !val.online) return;
+        var conn = new HostConn(snap.ref);
+        self._hostConns[cid] = conn;
+        self._emit("connection", conn);
+        conn._start();
+      };
 
-        self._onClientAdded = function (snap) {
-          if (self.destroyed) return;
-          const cid = snap.key;
-          const val = snap.val();
-          if (!val || !val.online) return;
-          const conn = new HostConn(snap.ref);
-          self._hostConns[cid] = conn;
-          self._emit("connection", conn);
-          conn._start();
-        };
-
-        self._onClientRemoved = function (snap) {
-          const cid = snap.key;
-          if (self._hostConns[cid]) {
-            self._hostConns[cid].close(false);
-            delete self._hostConns[cid];
-          }
-        };
-
-        clientsRef.on("child_added", self._onClientAdded);
-        clientsRef.on("child_removed", self._onClientRemoved);
-        self._emit("open", self.id);
-      }).catch(function (err) {
-        if (err && err.code === "PERMISSION_DENIED") {
-          alert("Permissão negada no Firebase! Coloque as regras do Realtime Database em Modo de Teste.");
+      self._onClientRemoved = function (snap) {
+        var cid = snap.key;
+        if (self._hostConns[cid]) {
+          self._hostConns[cid].close(false);
+          delete self._hostConns[cid];
         }
-        self._emit("error", { type: "firebase-error", message: err.message });
-      });
+      };
+
+      clientsRef.on("child_added", self._onClientAdded);
+      clientsRef.on("child_removed", self._onClientRemoved);
+      self._emit("open", self.id);
+    }).catch(function (err) {
+      if (self.destroyed) return;
+      if (err && err.code === "PERMISSION_DENIED") {
+        alertOnce(
+          "host-perm-denied",
+          "Permissão negada no Firebase! Publique as regras de database.rules.json no Realtime Database (ou clique em 'Nova Sala' se este código já estiver ativo em outro computador)."
+        );
+      }
+      self._emit("error", { type: "firebase-error", message: err && err.message });
     });
   };
 
@@ -231,7 +367,7 @@ const FIREBASE_DATABASE_URL = "https://tabuada-970e8-default-rtdb.firebaseio.com
     if (this._lastClientConn) {
       this._lastClientConn.close(true);
     }
-    const conn = new ClientConn(this._db, targetId);
+    var conn = new ClientConn(this._db, targetId, this._uid);
     this._lastClientConn = conn;
     return conn;
   };

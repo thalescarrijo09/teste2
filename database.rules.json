@@ -1,0 +1,64 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "tabuada_salas": {
+      ".read": false,
+      ".write": false,
+      "$roomId": {
+        ".validate": "$roomId.matches(/^camp9-[0-9]{4,8}$/)",
+        "host": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)))",
+          ".validate": "newData.hasChildren(['online', 'session', 'uid'])",
+          "online": {
+            ".validate": "newData.isBoolean()"
+          },
+          "session": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "uid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "clients": {
+          ".read": "auth != null && root.child('tabuada_salas').child($roomId).child('host').child('uid').val() === auth.uid",
+          ".write": "auth != null && root.child('tabuada_salas').child($roomId).child('host').child('uid').val() === auth.uid",
+          "$clientId": {
+            ".read": "auth != null && data.child('uid').val() === auth.uid",
+            ".write": "auth != null && ((!data.exists() && root.child('tabuada_salas').child($roomId).child('host').child('online').val() === true && newData.child('uid').val() === auth.uid && newData.child('session').val() === root.child('tabuada_salas').child($roomId).child('host').child('session').val()) || (data.exists() && data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)))",
+            ".validate": "newData.hasChildren(['online', 'session', 'uid'])",
+            "online": {
+              ".validate": "newData.isBoolean()"
+            },
+            "session": {
+              ".validate": "newData.isString() && newData.val().length <= 64"
+            },
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "inbox": {
+              "$msgId": {
+                ".validate": "newData.child('type').isString() && newData.child('type').val().length <= 32"
+              }
+            },
+            "outbox": {
+              "$msgId": {
+                ".validate": "newData.child('type').isString() && newData.child('type').val().length <= 32"
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
