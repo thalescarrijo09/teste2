@@ -497,12 +497,155 @@
     }
     .rs-headline {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
       color: var(--gold);
-      text-shadow: 0 2px 0 rgba(0,0,0,0.4);
+      text-shadow: 0 3px 0 rgba(0,0,0,0.45);
     }
-    .rs-correct { font-size: clamp(1.2rem, 2.2vw, 1.65rem); font-weight: 900; color: #fff; }
-    .rs-details { font-size: 1.12rem; color: #E2F5E9; font-weight: 700; }
+    .rs-correct { font-size: clamp(1.15rem, 2.1vw, 1.55rem); font-weight: 900; color: #fff; }
+    .rs-details { font-size: 1.05rem; color: #E2F5E9; font-weight: 700; }
+
+    .rs-times-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .rs-team-card {
+      background: rgba(11, 27, 59, 0.72);
+      border: 3px solid rgba(255, 253, 245, 0.28);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+    .rs-team-card.scored {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: var(--gold);
+      box-shadow: 0 4px 0 var(--navy-deep), 0 0 22px rgba(247, 201, 72, 0.45);
+    }
+    .rs-team-card.wrong {
+      background: rgba(198, 32, 50, 0.25);
+      border-color: rgba(252, 165, 165, 0.5);
+    }
+    .rs-team-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      color: var(--cream);
+    }
+    .rs-team-time {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 0 var(--navy-deep);
+    }
+    .rs-team-meta {
+      font-size: clamp(0.92rem, 1.4vw, 1.15rem);
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .rs-team-meta.ok { color: #86EFAC; }
+    .rs-team-meta.err { color: #FCA5A5; }
+
+    /* === TELA DEDICADA: VITÓRIA DA DISPUTA === */
+    #screen-vitoria {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+    }
+    .vic-tag {
+      display: inline-block;
+      background: linear-gradient(180deg, #E23447, var(--crimson));
+      color: #fff;
+      border: 3px solid var(--gold);
+      padding: 8px 30px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 6px 0 var(--navy-deep);
+    }
+    .vic-winner-card {
+      width: 82%;
+      max-width: 980px;
+      background: linear-gradient(135deg, rgba(198, 32, 50, 0.94) 0%, rgba(18, 43, 89, 0.97) 58%, rgba(11, 27, 59, 0.98) 100%);
+      border: 5px solid var(--gold);
+      border-radius: 28px;
+      padding: 24px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 0 var(--navy-deep), 0 0 48px rgba(247, 201, 72, 0.45);
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .vic-label {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
+      color: #FFE17D;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .vic-winner-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+      color: var(--gold);
+      line-height: 1.1;
+      text-shadow: 0 5px 0 var(--navy-deep), 0 0 28px rgba(247, 201, 72, 0.55);
+    }
+    .vic-score-board {
+      width: 82%;
+      max-width: 980px;
+      background: rgba(18, 43, 89, 0.94);
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: 18px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+      box-shadow: 0 8px 0 var(--navy-deep);
+    }
+    .vic-score-team { color: var(--cream); }
+    .vic-score-team.is-win { color: var(--gold); }
+    .vic-score-pts {
+      background: var(--gold);
+      color: var(--navy-deep);
+      border: 3px solid var(--navy-deep);
+      padding: 4px 24px;
+      border-radius: 16px;
+      font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+      min-width: 78px;
+      box-shadow: 0 4px 0 var(--navy-deep);
+    }
+    .vic-last-round {
+      display: none;
+      width: 82%;
+      max-width: 980px;
+      background: rgba(20, 63, 39, 0.9);
+      border: 4px solid var(--wood);
+      outline: 3px solid var(--navy-deep);
+      border-radius: 18px;
+      padding: 12px 24px;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 6px 0 var(--navy-deep);
+    }
+    .vic-last-round.visible { display: flex; }
+    .vic-wait-hint {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      color: var(--muted);
+      text-shadow: 0 2px 0 var(--navy-deep);
+    }
 
     .waiting-next-text {
       font-family: 'Fredoka', sans-serif;
@@ -945,6 +1088,7 @@
         <div class="round-summary-box" id="roundSummaryBox">
           <div class="rs-headline" id="rsHeadline"></div>
           <div class="rs-correct" id="rsCorrect"></div>
+          <div class="rs-times-grid" id="rsTimesGrid"></div>
           <div class="rs-details" id="rsDetails"></div>
         </div>
 
@@ -982,13 +1126,34 @@
         </div>
 
         <div class="timer-bar-container">
-          <div class="timer-digits" id="timerDigits">15s</div>
+          <div class="timer-digits" id="timerDigits">20s</div>
           <div class="timer-track">
             <div class="timer-fill" id="timerFill"></div>
           </div>
         </div>
       </div>
 
+    </section>
+
+    <!-- TELA 2B: VITÓRIA DA DISPUTA (AGUARDANDO NOVA DISPUTA) -->
+    <section id="screen-vitoria" class="screen">
+      <div class="vic-tag" id="vicMatchTag">🏆 FIM DA DISPUTA</div>
+      <div class="vic-winner-card">
+        <div class="vic-label" id="vicWinnerLabel">🏆 ESCOLA VENCEDORA</div>
+        <div class="vic-winner-name" id="vicWinnerName">Escola</div>
+      </div>
+      <div class="vic-score-board">
+        <span class="vic-score-team" id="vicTeamA">Escola A</span>
+        <span class="vic-score-pts" id="vicPtsA">0</span>
+        <span style="color:var(--gold);">×</span>
+        <span class="vic-score-pts" id="vicPtsB">0</span>
+        <span class="vic-score-team" id="vicTeamB">Escola B</span>
+      </div>
+      <div class="vic-last-round" id="vicLastRound">
+        <div class="rs-correct" id="vicLastCorrect"></div>
+        <div class="rs-times-grid" id="vicLastTimesGrid"></div>
+      </div>
+      <div class="vic-wait-hint" id="vicWaitHint">⏳ Aguardando o operador iniciar a próxima disputa...</div>
     </section>
 
     <!-- TELA 3: CHAVEAMENTO -->
@@ -1016,7 +1181,7 @@
     let audioCtx = null;
     let timerInterval = null;
     let timerTarget = null;
-    let timerDuration = 15;
+    let timerDuration = 20;
     let lastTickSecond = null;
 
     let cdInterval = null;
@@ -1044,6 +1209,7 @@
       tabletAnswers: { a: null, b: null },
       lastRoundSummary: null,
       lastMatchResult: null,
+      pendingMatchVictory: null,
       isSuddenDeath: false,
       isDecisive: false
     };
@@ -1251,8 +1417,8 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // === CRONÔMETRO DE 15 SEGUNDOS ===
-    function resetTimerDisplay(sec = 15) {
+    // === CRONÔMETRO DE 20 SEGUNDOS ===
+    function resetTimerDisplay(sec = 20) {
       const digits = document.getElementById('timerDigits');
       const fill = document.getElementById('timerFill');
       if (currentState.roundStatus === 'reading') {
@@ -1269,10 +1435,10 @@
     function stopTimer(resetVisual = false) {
       if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       setAudioPill('', '');
-      if (resetVisual) resetTimerDisplay(15);
+      if (resetVisual) resetTimerDisplay(20);
     }
 
-    function startTimer(durationSec = 15, startedAt = Date.now()) {
+    function startTimer(durationSec = 20, startedAt = Date.now()) {
       stopSpeech();
       stopTimer(false);
       playSfx('sino');
@@ -1335,7 +1501,39 @@
     }
 
     function formatSec(ms) {
-      return (ms / 1000).toFixed(1).replace('.', ',') + 's';
+      return (ms / 1000).toFixed(2).replace('.', ',') + 's';
+    }
+
+    function buildTimesCardsHTML(sum) {
+      if (!sum || !sum.teamA || !sum.teamB) return '';
+      return [sum.teamA, sum.teamB].map(t => {
+        let cardCls = 'rs-team-card';
+        if (t.scored) cardCls += ' scored';
+        else if (t.answered && !t.isCorrect) cardCls += ' wrong';
+
+        const timeDisplay = t.answered
+          ? `${t.order === 1 ? '🥇 1º' : '🥈 2º'} · ${Bracket9.escapeHTML(t.timeStr || formatSec(t.elapsedMs || 0))}`
+          : '⏰ Sem resposta';
+
+        let metaText = 'Não respondeu a tempo';
+        let metaCls = 'rs-team-meta';
+        if (t.answered) {
+          if (t.isCorrect) {
+            metaText = `Marcou ${t.letter} · ${t.scored ? '✅ ACERTOU (+1 pt)' : '✅ ACERTOU'}`;
+            metaCls = 'rs-team-meta ok';
+          } else {
+            metaText = `Marcou ${t.letter} · ❌ ERROU`;
+            metaCls = 'rs-team-meta err';
+          }
+        }
+
+        return `
+          <div class="${cardCls}">
+            <div class="rs-team-name">${Bracket9.escapeHTML(t.name)}</div>
+            <div class="rs-team-time">${timeDisplay}</div>
+            <div class="${metaCls}">${metaText}</div>
+          </div>`;
+      }).join('');
     }
 
     function getVisualScreenKey(s) {
@@ -1363,6 +1561,7 @@
 
       renderEspera();
       renderQuiz();
+      renderVitoria();
       renderBracket();
       renderPodium();
     }
@@ -1417,6 +1616,42 @@
       }
     }
 
+    function renderVitoria() {
+      const v = currentState.pendingMatchVictory;
+      if (!v) return;
+
+      document.getElementById('vicMatchTag').textContent = v.isTournamentFinal
+        ? `🏆 FIM DA GRANDE FINAL — ${v.matchLabel}`
+        : `🏆 FIM DA DISPUTA — ${v.matchLabel}`;
+      document.getElementById('vicWinnerLabel').textContent = v.isTournamentFinal
+        ? '🏆 GRANDE CAMPEÃ DO DESAFIO'
+        : '🏆 ESCOLA VENCEDORA';
+      document.getElementById('vicWinnerName').textContent = v.winnerName;
+
+      const elA = document.getElementById('vicTeamA');
+      const elB = document.getElementById('vicTeamB');
+      elA.textContent = v.teamA;
+      elB.textContent = v.teamB;
+      elA.className = v.winnerIdx === 0 ? 'vic-score-team is-win' : 'vic-score-team';
+      elB.className = v.winnerIdx === 1 ? 'vic-score-team is-win' : 'vic-score-team';
+      document.getElementById('vicPtsA').textContent = v.scoreA;
+      document.getElementById('vicPtsB').textContent = v.scoreB;
+
+      const lastBox = document.getElementById('vicLastRound');
+      const sum = v.lastRoundSummary;
+      if (sum && sum.teamA && sum.teamB) {
+        lastBox.className = 'vic-last-round visible';
+        document.getElementById('vicLastCorrect').textContent = `${sum.headline}  ·  Gabarito: ${sum.correctLabel}`;
+        document.getElementById('vicLastTimesGrid').innerHTML = buildTimesCardsHTML(sum);
+      } else {
+        lastBox.className = 'vic-last-round';
+      }
+
+      document.getElementById('vicWaitHint').textContent = v.isTournamentFinal
+        ? '⏳ Aguardando o operador exibir o Pódio Final...'
+        : '⏳ Aguardando o operador clicar em "Nova Disputa"...';
+    }
+
     function renderQuiz() {
       const s = currentState;
       const info = getActiveMatchTeams();
@@ -1458,7 +1693,19 @@
           sumBox.className = sum.cancelled ? 'round-summary-box visible cancelled' : 'round-summary-box visible';
           document.getElementById('rsHeadline').textContent = sum.headline;
           document.getElementById('rsCorrect').textContent = `Gabarito: ${sum.correctLabel}`;
-          document.getElementById('rsDetails').textContent = sum.detailsLine || '';
+          const timesGrid = document.getElementById('rsTimesGrid');
+          const detailsEl = document.getElementById('rsDetails');
+          if (sum.teamA && sum.teamB) {
+            timesGrid.innerHTML = buildTimesCardsHTML(sum);
+            timesGrid.style.display = 'grid';
+            detailsEl.textContent = '';
+            detailsEl.style.display = 'none';
+          } else {
+            timesGrid.innerHTML = '';
+            timesGrid.style.display = 'none';
+            detailsEl.textContent = sum.detailsLine || '';
+            detailsEl.style.display = 'block';
+          }
         } else {
           sumBox.className = 'round-summary-box';
         }
@@ -1603,7 +1850,7 @@
           stopSpeech();
           break;
         case 'TIMER_START':
-          startTimer(msg.duration || 15, msg.startedAt || Date.now());
+          startTimer(msg.duration || 20, msg.startedAt || Date.now());
           break;
         case 'TIMER_STOP':
           stopTimer(msg.resetVisual);

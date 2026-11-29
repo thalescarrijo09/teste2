@@ -657,7 +657,7 @@
 
     let localTimerInterval = null;
     let localEndsAt = null;
-    let localDurationMs = 15000;
+    let localDurationMs = 20000;
 
     let cdInterval = null;
     let cdEndsAt = null;
@@ -679,6 +679,7 @@
       roundStatus: 'idle',
       myAnswer: null,
       lastRoundSummary: null,
+      pendingMatchVictory: null,
       isSuddenDeath: false,
       isDecisive: false,
       tournamentFinished: false,
@@ -738,7 +739,7 @@
       }
     }
 
-    function startLocalTimer(remainingMs, durationMs = 15000) {
+    function startLocalTimer(remainingMs, durationMs = 20000) {
       stopLocalTimer(false);
       localDurationMs = durationMs;
       localEndsAt = Date.now() + Math.max(0, remainingMs);
@@ -791,7 +792,7 @@
     }
 
     function formatSec(ms) {
-      return (ms / 1000).toFixed(1).replace('.', ',') + 's';
+      return (ms / 1000).toFixed(2).replace('.', ',') + 's';
     }
 
     function showPane(id) {
@@ -830,6 +831,34 @@
       }
 
       const strip = document.getElementById('statusStrip');
+
+      if (s.pendingMatchVictory) {
+        const v = s.pendingMatchVictory;
+        stopLocalTimer(true);
+        stopCountdown();
+        showPane('waiting');
+        const wsBig = document.getElementById('waitingScoreBig');
+        wsBig.style.display = 'flex';
+        document.getElementById('wsNameA').textContent = v.teamA;
+        document.getElementById('wsNameB').textContent = v.teamB;
+        document.getElementById('wsPtsA').textContent = v.scoreA;
+        document.getElementById('wsPtsB').textContent = v.scoreB;
+        document.getElementById('waitingSuddenPill').className = 'sudden-pill';
+
+        const sumCard = document.getElementById('summaryCard');
+        const iWon = (v.winnerIdx === 0 && side === 'a') || (v.winnerIdx === 1 && side === 'b');
+        sumCard.className = 'summary-card visible ' + (iWon ? 'win' : 'lose');
+        document.getElementById('summaryHeadline').textContent = `🏆 Vencedora: ${v.winnerName}!`;
+        document.getElementById('summarySub').textContent = v.lastRoundSummary
+          ? `Gabarito: ${v.lastRoundSummary.correctLabel} · ${v.lastRoundSummary.detailsLine || ''}`
+          : `${v.matchLabel} encerrado (${v.scoreA} × ${v.scoreB})`;
+
+        document.getElementById('waitingBanner').textContent = `🏆 Fim da Disputa — ${v.matchLabel}`;
+        document.getElementById('waitingFoot').textContent = 'Aguardando o operador clicar em "Nova Disputa"...';
+        strip.className = 'status-strip open';
+        strip.textContent = `🏆 ${v.winnerName} venceu (${v.scoreA} × ${v.scoreB})!`;
+        return;
+      }
 
       if (s.tournamentFinished) {
         stopLocalTimer(true);
@@ -903,7 +932,7 @@
         } else {
           stopLocalTimer(true);
           strip.className = 'status-strip closed';
-          strip.textContent = '⏰ Tempo encerrado! Aguardando computar a rodada...';
+          strip.textContent = '⏰ Tempo encerrado! Apurando resultado...';
           btnConfirm.disabled = true;
           btnConfirm.textContent = '⏰ TEMPO ENCERRADO';
         }
@@ -952,7 +981,9 @@
         else cls += ' lose';
         sumCard.className = cls;
         document.getElementById('summaryHeadline').textContent = sum.headline;
-        document.getElementById('summarySub').textContent = `Resposta correta: ${sum.correctLabel}`;
+        document.getElementById('summarySub').textContent = sum.detailsLine
+          ? `Gabarito: ${sum.correctLabel} · ${sum.detailsLine}`
+          : `Resposta correta: ${sum.correctLabel}`;
       } else {
         sumCard.className = 'summary-card';
       }
@@ -1017,6 +1048,7 @@
           roundStatus: msg.roundStatus || 'idle',
           myAnswer: msg.myAnswer || null,
           lastRoundSummary: msg.lastRoundSummary || null,
+          pendingMatchVictory: msg.pendingMatchVictory || null,
           isSuddenDeath: !!msg.isSuddenDeath,
           isDecisive: !!msg.isDecisive,
           tournamentFinished: !!msg.tournamentFinished,
@@ -1030,7 +1062,7 @@
         }
 
         if (remoteState.roundStatus === 'open' && msg.remainingMs > 0) {
-          startLocalTimer(msg.remainingMs, msg.durationMs || 15000);
+          startLocalTimer(msg.remainingMs, msg.durationMs || 20000);
         } else {
           stopLocalTimer(remoteState.roundStatus !== 'closed');
         }

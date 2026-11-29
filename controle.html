@@ -306,6 +306,41 @@
       box-shadow: 0 5px 0 var(--navy-deep);
       margin-bottom: 10px;
     }
+    .btn-compute.is-victory {
+      background: linear-gradient(180deg, #FFE17D 0%, var(--gold) 60%, var(--gold-deep) 100%);
+      color: var(--navy-deep);
+      border: 3px solid var(--crimson);
+      box-shadow: 0 5px 0 var(--navy-deep), 0 0 18px rgba(247, 201, 72, 0.45);
+    }
+
+    .victory-banner {
+      margin-top: 12px;
+      background: linear-gradient(90deg, rgba(198, 32, 50, 0.92), rgba(151, 21, 36, 0.95));
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .victory-banner-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      color: var(--gold);
+    }
+    .btn-new-dispute {
+      background: linear-gradient(180deg, #FFE17D 0%, var(--gold) 55%, var(--gold-deep) 100%);
+      color: var(--navy-deep);
+      border: 3px solid var(--navy-deep);
+      padding: 10px 22px;
+      border-radius: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      box-shadow: 0 4px 0 var(--navy-deep);
+    }
 
     /* PeerJS room */
     .peer-room-bar {
@@ -539,6 +574,7 @@
       <span style="font-size:0.8rem; color:#CFE4F7; margin-right:4px; font-weight:700;">Telão:</span>
       <button id="vbtn-espera" onclick="setTelaoView('espera')">📢 Confronto</button>
       <button id="vbtn-quiz" onclick="setTelaoView('quiz')">❓ Disputa</button>
+      <button id="vbtn-vitoria" style="display:none;" onclick="setTelaoView('vitoria')">🏆 Vitória</button>
       <button id="vbtn-chaveamento" onclick="setTelaoView('chaveamento')">🏆 Chaveamento</button>
       <button id="vbtn-classificacao" onclick="setTelaoView('classificacao')">🥇 Pódio</button>
     </div>
@@ -598,6 +634,11 @@
             </div>
           </div>
         </div>
+
+        <div id="opVictoryBar" class="victory-banner" style="display:none;">
+          <div class="victory-banner-text" id="opVictoryText">🏆 Disputa encerrada!</div>
+          <button class="btn-new-dispute" id="btnNewDisputeTop" onclick="startNewDispute()">▶ Nova Disputa</button>
+        </div>
       </div>
 
       <div class="grid-live">
@@ -631,7 +672,7 @@
             <div class="row-actions" style="margin-top:12px;">
               <button class="btn-dark" onclick="speakCurrent(true, true)">🔊 Reler Pergunta (L)</button>
               <button class="btn-slate" onclick="stopSpeech()">🔇 Silenciar (S)</button>
-              <button class="btn-orange" onclick="openRoundForTablets()">🔓 Liberar 15s Agora (Espaço)</button>
+              <button class="btn-orange" onclick="openRoundForTablets()">🔓 Liberar 20s Agora (Espaço)</button>
             </div>
 
             <div class="row-actions" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
@@ -647,11 +688,11 @@
           </div>
         </div>
 
-        <!-- COLUNA DIREITA: COMPUTAR RODADA + TABLETS -->
+        <!-- COLUNA DIREITA: MONITOR AUTOMÁTICO + TABLETS -->
         <div>
           <div class="card">
             <h2>
-              <span>⚖️ 2. Respostas & Computar Disputa</span>
+              <span>⚖️ 2. Respostas & Apuração Automática</span>
               <label style="font-size:0.76rem; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:5px; cursor:pointer;" title="Desmarcado: se ambas acertarem, pontua apenas a mais rápida. Marcado: ambas pontuam e empate vai para morte súbita.">
                 <input type="checkbox" id="chkBothScore" onchange="saveBothScoreRule()"> Ambas pontuam se acertarem
               </label>
@@ -668,17 +709,17 @@
                 <div class="op-timer-val" id="opTimerVal">Aguardando</div>
               </div>
               <div class="row-actions">
-                <button class="btn-red" onclick="closeRound(false)">⏹ Parar Tempo (P)</button>
+                <button class="btn-red" onclick="closeRound(false)">⏹ Parar & Apurar (P)</button>
               </div>
             </div>
 
-            <button class="btn-compute" id="btnComputeRound" onclick="computeRound()" disabled>
-              ✅ Computar Rodada (Soma Ponto & Aguarda Próxima)
+            <button class="btn-compute" id="btnComputeRound" onclick="handleMainFlowButton()">
+              ▶ Próxima Pergunta (Contagem 3s)
             </button>
 
             <div class="shortcuts">
-              Fluxo rápido: <strong>1)</strong> <strong>▶ Próxima Pergunta</strong> (3s → lê → libera 15s) · <strong>2)</strong> <strong>✅ Computar Rodada</strong> (<kbd>Enter</kbd>).<br>
-              Atalhos: <kbd>Espaço</kbd> Liberar 15s agora · <kbd>P</kbd> Parar tempo · <kbd>L</kbd> Reler · <kbd>S</kbd> Silenciar
+              Fluxo automático: <strong>1)</strong> <strong>▶ Próxima Pergunta</strong> (3s → lê → libera 20s) · <strong>2)</strong> Quando as duas responderem (ou acabar os 20s), apura e muda o telão sozinho · <strong>3)</strong> Ao fim da disputa, clique em <strong>▶ Nova Disputa</strong>.<br>
+              Atalhos: <kbd>Enter</kbd> Nova pergunta · <kbd>Espaço</kbd> Liberar 20s agora · <kbd>P</kbd> Parar e apurar · <kbd>L</kbd> Reler · <kbd>S</kbd> Silenciar
             </div>
           </div>
 
@@ -787,7 +828,7 @@
   <script>
     const channel = new BroadcastChannel(Bracket9.CHANNEL_NAME);
     const ROOM_STORAGE_KEY = 'campeonato_quiz_room_code_v1';
-    const ROUND_DURATION_SEC = 15;
+    const ROUND_DURATION_SEC = 20;
     const COUNTDOWN_SEC = 3;
 
     let questionBank = { blocos: [] };
@@ -820,6 +861,7 @@
       tabletAnswers: { a: null, b: null },
       lastRoundSummary: null,
       lastMatchResult: null,
+      pendingMatchVictory: null,
       bothScoreOnTie: false,
       isSuddenDeath: false,
       isDecisive: false,
@@ -896,7 +938,9 @@
     }
 
     function updateViewButtons() {
-      ['espera', 'quiz', 'chaveamento', 'classificacao'].forEach(v => {
+      const btnVic = document.getElementById('vbtn-vitoria');
+      if (btnVic) btnVic.style.display = state.pendingMatchVictory ? 'inline-block' : 'none';
+      ['espera', 'quiz', 'vitoria', 'chaveamento', 'classificacao'].forEach(v => {
         const btn = document.getElementById('vbtn-' + v);
         if (btn) btn.classList.toggle('active-view', state.view === v);
       });
@@ -1001,12 +1045,13 @@
         roundStatus: state.roundStatus,
         myAnswer: state.tabletAnswers ? state.tabletAnswers[side] : null,
         lastRoundSummary: state.lastRoundSummary,
+        pendingMatchVictory: state.pendingMatchVictory || null,
         isSuddenDeath: state.isSuddenDeath,
         isDecisive: state.isDecisive,
         remainingMs,
         durationMs: ROUND_DURATION_SEC * 1000,
         countdownRemainingMs,
-        tournamentFinished: Bracket9.isFinished(state.results),
+        tournamentFinished: Bracket9.isFinished(state.results) && !state.pendingMatchVictory,
         championName: getChampionName()
       });
     }
@@ -1037,7 +1082,7 @@
       }
 
       if (state.tabletAnswers.a && state.tabletAnswers.b) {
-        closeRound(false);
+        computeRound();
       } else {
         syncToTelao(false);
       }
@@ -1118,29 +1163,32 @@
 
     // === RENDERIZAÇÃO DO BANNER DA DISPUTA ===
     function renderDuelBanner() {
+      const vic = state.pendingMatchVictory;
       const info = getActiveMatchInfo();
-      const nameA = info ? info.teamA : 'Sem confronto';
-      const nameB = info ? info.teamB : 'Sem confronto';
+      const nameA = vic ? vic.teamA : (info ? info.teamA : 'Sem confronto');
+      const nameB = vic ? vic.teamB : (info ? info.teamB : 'Sem confronto');
 
       document.getElementById('bannerSchoolA').textContent = nameA;
       document.getElementById('bannerSchoolB').textContent = nameB;
-      document.getElementById('bannerPtsA').textContent = state.matchPoints?.a ?? 0;
-      document.getElementById('bannerPtsB').textContent = state.matchPoints?.b ?? 0;
+      document.getElementById('bannerPtsA').textContent = vic ? vic.scoreA : (state.matchPoints?.a ?? 0);
+      document.getElementById('bannerPtsB').textContent = vic ? vic.scoreB : (state.matchPoints?.b ?? 0);
 
       const elConnA = document.getElementById('connTeamA');
       const elConnB = document.getElementById('connTeamB');
       if (elConnA) elConnA.textContent = nameA;
       if (elConnB) elConnB.textContent = nameB;
 
-      document.getElementById('duelBadge').textContent = info
-        ? `${info.label} — Melhor de 3`
-        : (Bracket9.isFinished(state.results) ? '🏆 Campeonato Finalizado' : 'Selecione um jogo');
+      document.getElementById('duelBadge').textContent = vic
+        ? `🏆 ${vic.matchLabel} — Encerrado`
+        : (info
+          ? `${info.label} — Melhor de 3`
+          : (Bracket9.isFinished(state.results) ? '🏆 Campeonato Finalizado' : 'Selecione um jogo'));
 
       const suddenTag = document.getElementById('opSuddenTag');
-      if (state.isSuddenDeath) {
+      if (!vic && state.isSuddenDeath) {
         suddenTag.textContent = '⚡ MORTE SÚBITA';
         suddenTag.style.display = 'inline-block';
-      } else if (state.isDecisive) {
+      } else if (!vic && state.isDecisive) {
         suddenTag.textContent = '🔥 DECISIVA (1×1)';
         suddenTag.style.display = 'inline-block';
       } else {
@@ -1149,21 +1197,71 @@
 
       const rA = !!(state.schoolConfirmed && state.schoolConfirmed.a);
       const rB = !!(state.schoolConfirmed && state.schoolConfirmed.b);
-      document.getElementById('bannerReadyA').textContent = rA ? '✅ Escola pronta no Tablet A' : '👆 Aguardando escola clicar no Tablet A';
-      document.getElementById('bannerReadyB').textContent = rB ? '✅ Escola pronta no Tablet B' : '👆 Aguardando escola clicar no Tablet B';
+      document.getElementById('bannerReadyA').textContent = vic
+        ? (vic.winnerIdx === 0 ? '🏆 Vencedora da disputa!' : 'Disputa encerrada')
+        : (rA ? '✅ Escola pronta no Tablet A' : '👆 Aguardando escola clicar no Tablet A');
+      document.getElementById('bannerReadyB').textContent = vic
+        ? (vic.winnerIdx === 1 ? '🏆 Vencedora da disputa!' : 'Disputa encerrada')
+        : (rB ? '✅ Escola pronta no Tablet B' : '👆 Aguardando escola clicar no Tablet B');
+
+      const vicBar = document.getElementById('opVictoryBar');
+      const vicText = document.getElementById('opVictoryText');
+      const btnTop = document.getElementById('btnNewDisputeTop');
+      if (vic) {
+        vicBar.style.display = 'flex';
+        vicText.textContent = `🏆 ${vic.winnerName} venceu o ${vic.matchLabel} (${vic.scoreA} × ${vic.scoreB})!`;
+        btnTop.textContent = vic.isTournamentFinal ? '🥇 Ver Pódio Final' : '▶ Nova Disputa';
+      } else {
+        vicBar.style.display = 'none';
+      }
+    }
+
+    function handleMainFlowButton() {
+      if (state.pendingMatchVictory) {
+        startNewDispute();
+      } else {
+        startNextQuestionCountdown();
+      }
     }
 
     function updateActionButtons() {
       const btnNext = document.getElementById('btnNextQuestion');
-      const btnComp = document.getElementById('btnComputeRound');
-      const hasActiveQ = !!state.currentQuestion && (state.roundStatus === 'reading' || state.roundStatus === 'open' || state.roundStatus === 'closed');
+      const btnMain = document.getElementById('btnComputeRound');
+      const vic = state.pendingMatchVictory;
+      const hasActiveQ = !!state.currentQuestion && (state.roundStatus === 'reading' || state.roundStatus === 'open');
       const isCounting = state.roundStatus === 'countdown';
 
-      btnComp.disabled = !hasActiveQ;
+      if (vic) {
+        btnNext.disabled = true;
+        btnNext.textContent = vic.isTournamentFinal
+          ? '🏆 Final encerrada — Clique em "Ver Pódio Final"'
+          : '🏆 Disputa encerrada — Clique em "Nova Disputa"';
+        btnMain.disabled = false;
+        btnMain.className = 'btn-compute is-victory';
+        btnMain.textContent = vic.isTournamentFinal
+          ? '🥇 Ver Pódio Final no Telão'
+          : '▶ Nova Disputa (Chamar Próximo Confronto)';
+        return;
+      }
+
+      btnMain.className = 'btn-compute';
       btnNext.disabled = isCounting;
       btnNext.textContent = isCounting
         ? '⏳ Contando 3, 2, 1...'
         : (state.isSuddenDeath ? '⚡ Próxima Pergunta — MORTE SÚBITA (3s)' : '▶ Próxima Pergunta (Contagem 3s)');
+
+      if (isCounting) {
+        btnMain.disabled = true;
+        btnMain.textContent = '⏳ Contando 3, 2, 1...';
+      } else if (hasActiveQ) {
+        btnMain.disabled = true;
+        btnMain.textContent = '⏳ Aguardando respostas (apuração automática)...';
+      } else {
+        btnMain.disabled = false;
+        btnMain.textContent = state.isSuddenDeath
+          ? '⚡ Próxima Pergunta — MORTE SÚBITA (3s)'
+          : '▶ Próxima Pergunta (Contagem 3s)';
+      }
     }
 
     function renderAnswersMonitor() {
@@ -1272,6 +1370,10 @@
     }
 
     function startNextQuestionCountdown() {
+      if (state.pendingMatchVictory) {
+        return alert('Esta disputa já terminou! Clique em "▶ Nova Disputa" para chamar o próximo confronto.');
+      }
+
       const bloco = (questionBank.blocos || []).find(b => b.id === selectedBlockId);
       if (!bloco) return alert('Selecione um bloco de perguntas.');
 
@@ -1342,7 +1444,7 @@
       }
     }
 
-    // === FLUXO 2: BOTÃO ÚNICO "COMPUTAR RODADA" ===
+    // === FLUXO 2: APURAÇÃO AUTOMÁTICA DA PERGUNTA ===
     function computeRound() {
       const q = state.currentQuestion;
       if (!q) return;
@@ -1391,11 +1493,11 @@
         } else if (ansA.order === 1) {
           state.matchPoints.a = (state.matchPoints.a || 0) + 1;
           pointWinner = 'a';
-          headline = `⚡ Ambas acertaram — Ponto para ${nameA} (mais rápida em ${formatSec(ansA.elapsedMs)})!`;
+          headline = `⚡ Ponto para ${nameA} (mais rápida em ${formatSec(ansA.elapsedMs)})!`;
         } else {
           state.matchPoints.b = (state.matchPoints.b || 0) + 1;
           pointWinner = 'b';
-          headline = `⚡ Ambas acertaram — Ponto para ${nameB} (mais rápida em ${formatSec(ansB.elapsedMs)})!`;
+          headline = `⚡ Ponto para ${nameB} (mais rápida em ${formatSec(ansB.elapsedMs)})!`;
         }
         sendSfx('acerto');
       } else {
@@ -1412,7 +1514,27 @@
         pointWinner,
         headline,
         cancelled,
-        detailsLine: `${dA}   |   ${dB}`
+        detailsLine: `${dA}   |   ${dB}`,
+        teamA: {
+          name: nameA,
+          answered: !!ansA,
+          letter: ansA ? (letters[ansA.choiceIndex] || '?') : null,
+          order: ansA ? ansA.order : null,
+          elapsedMs: ansA ? ansA.elapsedMs : null,
+          timeStr: ansA ? formatSec(ansA.elapsedMs) : null,
+          isCorrect: aOk,
+          scored: pointWinner === 'a' || pointWinner === 'both'
+        },
+        teamB: {
+          name: nameB,
+          answered: !!ansB,
+          letter: ansB ? (letters[ansB.choiceIndex] || '?') : null,
+          order: ansB ? ansB.order : null,
+          elapsedMs: ansB ? ansB.elapsedMs : null,
+          timeStr: ansB ? formatSec(ansB.elapsedMs) : null,
+          isCorrect: bOk,
+          scored: pointWinner === 'b' || pointWinner === 'both'
+        }
       };
 
       state.currentQuestion = null;
@@ -1427,7 +1549,7 @@
 
       if (matchDecided) {
         const winnerIdx = ptsA > ptsB ? 0 : 1;
-        finishCurrentMatchAndCallNext(info, winnerIdx, ptsA, ptsB);
+        showMatchVictoryScreen(info, winnerIdx, ptsA, ptsB);
       } else {
         state.view = 'quiz';
         syncToTelao(true);
@@ -1435,7 +1557,11 @@
       }
     }
 
-    function finishCurrentMatchAndCallNext(info, winnerIdx, scoreA, scoreB) {
+    function showMatchVictoryScreen(info, winnerIdx, scoreA, scoreB) {
+      stopSpeech();
+      stopTimer(true);
+      cancelCountdown();
+
       const winnerName = winnerIdx === 0 ? info.teamA : info.teamB;
       state.results[info.id] = winnerIdx;
       state.lastMatchResult = {
@@ -1444,7 +1570,40 @@
         scoreA,
         scoreB
       };
+      state.pendingMatchVictory = {
+        matchId: info.id,
+        matchLabel: info.label,
+        teamA: info.teamA,
+        teamB: info.teamB,
+        scoreA,
+        scoreB,
+        winnerIdx,
+        winnerName,
+        lastRoundSummary: state.lastRoundSummary || null,
+        isTournamentFinal: Bracket9.isFinished(state.results)
+      };
+      state.matchPoints = { a: scoreA, b: scoreB };
+      state.currentQuestion = null;
+      state.tabletAnswers = { a: null, b: null };
+      state.roundStatus = 'idle';
+      state.view = 'vitoria';
+
+      document.getElementById('opTimerVal').textContent = 'Disputa encerrada';
+      document.getElementById('opTimerVal').className = 'op-timer-val';
+
       sendSfx('vitoria');
+      syncToTelao(true);
+      renderActiveMatchSelect();
+      renderBracketPanel();
+      renderQuestionPreview();
+    }
+
+    function startNewDispute() {
+      stopSpeech();
+      stopTimer(true);
+      cancelCountdown();
+
+      state.pendingMatchVictory = null;
 
       const nextMatch = sortedMatches().find(m => {
         if (state.results[m.id] !== undefined) return false;
@@ -1459,6 +1618,8 @@
       state.tabletAnswers = { a: null, b: null };
       state.roundStatus = 'idle';
       state.lastRoundSummary = null;
+      document.getElementById('opTimerVal').textContent = 'Aguardando';
+      document.getElementById('opTimerVal').className = 'op-timer-val';
 
       if (nextMatch) {
         state.activeMatchId = nextMatch.id;
@@ -1480,16 +1641,29 @@
       const box = document.getElementById('questionPreview');
       const q = state.currentQuestion;
       if (!q) {
-        if (state.lastRoundSummary) {
+        if (state.pendingMatchVictory) {
+          const v = state.pendingMatchVictory;
+          box.innerHTML = `
+            <div style="font-family:'Fredoka',sans-serif; font-size:1.1rem; color:#C62032; margin-bottom:4px;">
+              🏆 Fim da Disputa — Vencedora: ${Bracket9.escapeHTML(v.winnerName)} (${v.scoreA} × ${v.scoreB})
+            </div>
+            ${v.lastRoundSummary ? `<div style="font-size:0.86rem; color:var(--text); margin-bottom:6px;"><strong>Última pergunta:</strong> ${Bracket9.escapeHTML(v.lastRoundSummary.detailsLine || '')}</div>` : ''}
+            <div style="font-size:0.84rem; color:var(--muted);">
+              O telão permanece exibindo o placar e a vencedora. Clique em <strong>${v.isTournamentFinal ? '🥇 Ver Pódio Final' : '▶ Nova Disputa'}</strong> quando quiser avançar.
+            </div>`;
+        } else if (state.lastRoundSummary) {
           box.innerHTML = `
             <div style="font-family:'Fredoka',sans-serif; font-size:1.05rem; color:${state.lastRoundSummary.cancelled ? '#C62032' : '#1E7E46'}; margin-bottom:4px;">
               ${Bracket9.escapeHTML(state.lastRoundSummary.headline)}
             </div>
-            <div style="font-size:0.9rem; color:var(--text); margin-bottom:6px;">
+            <div style="font-size:0.9rem; color:var(--text); margin-bottom:4px;">
               <strong>Gabarito:</strong> ${Bracket9.escapeHTML(state.lastRoundSummary.correctLabel)}
             </div>
+            <div style="font-size:0.85rem; color:var(--navy); font-weight:800; margin-bottom:6px;">
+              ${Bracket9.escapeHTML(state.lastRoundSummary.detailsLine || '')}
+            </div>
             <div style="font-size:0.82rem; color:var(--muted);">
-              Telão e tablets estão em <strong>Aguardando a próxima pergunta</strong>. Clique em <strong>▶ Próxima Pergunta</strong> quando quiser continuar.
+              Telão exibindo os tempos e o placar. Clique em <strong>▶ Próxima Pergunta</strong> quando quiser continuar.
             </div>`;
         } else {
           box.innerHTML = '<div style="color:var(--muted); text-align:center;">Clique em <strong>▶ Próxima Pergunta</strong> para iniciar a contagem de 3 segundos.</div>';
@@ -1578,7 +1752,7 @@
     }
     window.speechSynthesis.onvoiceschanged = () => populateVoices();
 
-    // === LIBERAÇÃO DOS TABLETS (15 SEGUNDOS) ===
+    // === LIBERAÇÃO DOS TABLETS (20 SEGUNDOS) ===
     function openRoundForTablets() {
       if (!state.currentQuestion) return;
       const startedAt = Date.now();
@@ -1592,11 +1766,12 @@
     }
 
     function closeRound(resetVisual = false) {
-      if (state.roundStatus === 'open' || state.roundStatus === 'reading') {
-        state.roundStatus = 'closed';
+      if (state.currentQuestion && (state.roundStatus === 'open' || state.roundStatus === 'reading')) {
+        computeRound();
+        return;
       }
       stopTimer(resetVisual);
-      document.getElementById('opTimerVal').textContent = 'Pronto p/ computar';
+      document.getElementById('opTimerVal').textContent = 'Aguardando';
       document.getElementById('opTimerVal').className = 'op-timer-val';
       syncToTelao(false);
     }
@@ -1614,10 +1789,8 @@
         if (remMs <= 0) {
           clearInterval(opTimerInterval);
           opTimerInterval = null;
-          if (state.roundStatus === 'open') {
-            state.roundStatus = 'closed';
-            el.textContent = 'Tempo esgotado';
-            syncToTelao(false);
+          if (state.roundStatus === 'open' && state.currentQuestion) {
+            computeRound();
           }
         }
       }
@@ -1661,6 +1834,7 @@
       state.tabletAnswers = { a: null, b: null };
       state.lastRoundSummary = null;
       state.lastMatchResult = null;
+      state.pendingMatchVictory = null;
       state.roundStatus = 'idle';
       state.view = 'espera';
       syncToTelao(true);
@@ -1684,7 +1858,7 @@
       if (!info) return alert('Nenhum confronto ativo.');
       const winName = winnerIdx === 0 ? info.teamA : info.teamB;
       if (!confirm(`Encerrar o ${info.label} manualmente e dar vitória para "${winName}"?`)) return;
-      finishCurrentMatchAndCallNext(info, winnerIdx, state.matchPoints.a || 0, state.matchPoints.b || 0);
+      showMatchVictoryScreen(info, winnerIdx, state.matchPoints.a || 0, state.matchPoints.b || 0);
     }
 
     function declareWinnerFromBracket(matchId, winnerIdx) {
@@ -1694,7 +1868,7 @@
       const b = Bracket9.resolveSlot(m.s[1], state.teams, state.results);
       const winName = winnerIdx === 0 ? a.name : b.name;
       if (!confirm(`Confirmar vitória de "${winName}" no ${m.label}?`)) return;
-      finishCurrentMatchAndCallNext(
+      showMatchVictoryScreen(
         { id: m.id, label: m.label, teamA: a.name, teamB: b.name },
         winnerIdx,
         winnerIdx === 0 ? 2 : 0,
@@ -1715,6 +1889,8 @@
       state.schoolConfirmed = { a: false, b: false };
       state.lastMatchResult = null;
       state.lastRoundSummary = null;
+      state.pendingMatchVictory = null;
+      state.view = 'espera';
       syncToTelao(false);
       renderActiveMatchSelect();
       renderBracketPanel();
@@ -1858,10 +2034,9 @@
         e.preventDefault();
         openRoundForTablets();
       } else if (e.key === 'Enter') {
-        const btnComp = document.getElementById('btnComputeRound');
-        if (btnComp && !btnComp.disabled) {
+        if (!state.pendingMatchVictory && state.roundStatus === 'idle') {
           e.preventDefault();
-          computeRound();
+          startNextQuestionCountdown();
         }
       } else if (e.key.toLowerCase() === 'p') {
         closeRound(false);
