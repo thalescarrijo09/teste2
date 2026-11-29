@@ -8,6 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="firebase-bridge.js"></script>
   <style>
     :root {
       --navy: #122B59;
@@ -194,6 +198,67 @@
     }
     #btnUnlock:hover { transform: translateY(-2px) scale(1.03); }
     #btnUnlock:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--navy-deep); }
+
+    .unlock-remote-box {
+      margin-top: 4px;
+      background: rgba(18, 43, 89, 0.86);
+      border: 2px solid rgba(247, 201, 72, 0.45);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: 560px;
+    }
+    .unlock-remote-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .unlock-remote-row input {
+      width: 120px;
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      letter-spacing: 4px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      background: var(--cream);
+      color: var(--navy-deep);
+    }
+    .unlock-remote-row button {
+      background: var(--sky);
+      color: #fff;
+      border: 2px solid var(--navy-deep);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .unlock-remote-status {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .unlock-remote-status.ok { color: #86EFAC; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .remote-conn-pill {
+      display: none;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: rgba(11, 27, 59, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #FDE68A;
+    }
+    .remote-conn-pill.visible { display: inline-flex; align-items: center; gap: 6px; }
+    .remote-conn-pill.ok { color: #86EFAC; border-color: #22C55E; }
 
     /* Overlay da contagem regressiva de 3 segundos */
     #countdownOverlay {
@@ -1031,6 +1096,13 @@
     <h1>🏆 Desafio da Tabuada — Mineiros - GO</h1>
     <p>Clique no botão abaixo para liberar o áudio (narração em Português e efeitos sonoros). Depois aperte <strong>F11</strong> para tela cheia no Datashow.</p>
     <button id="btnUnlock">🔊 Iniciar Telão e Ativar Áudio</button>
+    <div class="unlock-remote-box" id="unlockRemoteBox">
+      <div class="unlock-remote-status" id="unlockRemoteStatus">Usando o Telão em outro navegador (ex.: Microsoft Edge) ou outro PC?</div>
+      <div class="unlock-remote-row">
+        <input type="text" id="inputTelaoRoom" maxlength="4" inputmode="numeric" placeholder="0000" title="Código da sala de 4 dígitos exibido no Painel do Operador">
+        <button type="button" id="btnConnectTelaoRoom" onclick="connectFromUnlockInput()">🔗 Conectar Sala</button>
+      </div>
+    </div>
   </div>
 
   <!-- Overlay da contagem de 3 segundos -->
@@ -1045,7 +1117,10 @@
       <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
       <div class="brand-title" id="headerTitle">Desafio da Tabuada — Mineiros - GO</div>
     </div>
-    <div id="audioPill" class="audio-pill">🔊 Narração</div>
+    <div class="header-right">
+      <div id="remoteConnPill" class="remote-conn-pill">🟡 Conectando...</div>
+      <div id="audioPill" class="audio-pill">🔊 Narração</div>
+    </div>
   </header>
 
   <main>
@@ -1181,6 +1256,22 @@
   <script src="bracket.js"></script>
   <script>
     const channel = new BroadcastChannel(Bracket9.CHANNEL_NAME);
+    const urlParams = new URLSearchParams(window.location.search);
+    let remoteRoomCode = (urlParams.get('sala') || '').replace(/\D/g, '').slice(0, 4);
+    let remotePeer = null;
+    let remoteConn = null;
+    let remoteReconnectTimer = null;
+
+    function sendToOperator(msg) {
+      if (remoteRoomCode) {
+        if (remoteConn && remoteConn.open) {
+          try { remoteConn.send(msg); } catch (e) {}
+        }
+      } else {
+        channel.postMessage(msg);
+      }
+    }
+
     let audioCtx = null;
     let timerInterval = null;
     let timerTarget = null;
@@ -1328,7 +1419,8 @@
 
       infoEl.textContent = labelText || 'Preparem-se! Próxima pergunta em...';
       overlay.classList.add('active');
-      cdEndsAt = startedAt + durationSec * 1000;
+      const effectiveStart = Math.abs(Date.now() - startedAt) > 1500 ? Date.now() : startedAt;
+      cdEndsAt = effectiveStart + durationSec * 1000;
 
       function tick() {
         const rem = Math.max(0, cdEndsAt - Date.now());
@@ -1367,7 +1459,7 @@
 
     function sendVoicesToOperator() {
       const voices = getPtBrVoices().map(v => ({ name: v.name, lang: v.lang }));
-      channel.postMessage({ type: 'VOICES_LIST', voices });
+      sendToOperator({ type: 'VOICES_LIST', voices });
     }
     window.speechSynthesis.onvoiceschanged = sendVoicesToOperator;
 
@@ -1408,7 +1500,7 @@
         if (myToken !== activeSpeechToken) return;
         window._activeUtterance = null;
         if (!timerInterval) setAudioPill('', '');
-        channel.postMessage({ type: 'SPEECH_ENDED', questionId, autoRelease });
+        sendToOperator({ type: 'SPEECH_ENDED', questionId, autoRelease });
       };
 
       utter.onerror = () => {
@@ -1448,7 +1540,8 @@
       setAudioPill('🟢 Tablets liberados!', 'running');
 
       timerDuration = durationSec;
-      timerTarget = startedAt + durationSec * 1000;
+      const effectiveStart = Math.abs(Date.now() - startedAt) > 1500 ? Date.now() : startedAt;
+      timerTarget = effectiveStart + durationSec * 1000;
       lastTickSecond = durationSec + 1;
 
       const digits = document.getElementById('timerDigits');
@@ -1831,9 +1924,9 @@
         </div>`).join('');
     }
 
-    // === COMUNICAÇÃO COM O OPERADOR ===
-    channel.onmessage = (event) => {
-      const msg = event.data || {};
+    // === COMUNICAÇÃO COM O OPERADOR (LOCAL OU REMOTO VIA FIREBASE) ===
+    function handleOperatorMessage(msg) {
+      if (!msg || typeof msg !== 'object') return;
       switch (msg.type) {
         case 'STATE_UPDATE':
           currentState = { ...currentState, ...msg.state };
@@ -1865,23 +1958,116 @@
           sendVoicesToOperator();
           break;
       }
+    }
+
+    channel.onmessage = (event) => {
+      if (remoteRoomCode) return;
+      handleOperatorMessage(event.data || {});
     };
 
-    try {
-      const saved = localStorage.getItem(Bracket9.STORAGE_KEY);
-      if (saved) {
-        currentState = { ...currentState, ...JSON.parse(saved) };
-        lastRenderedViewKey = getVisualScreenKey(currentState);
-        renderAllNow();
+    function setRemoteStatusUI(ok, text) {
+      const pill = document.getElementById('remoteConnPill');
+      const unlockSt = document.getElementById('unlockRemoteStatus');
+      if (pill) {
+        pill.className = 'remote-conn-pill visible' + (ok ? ' ok' : '');
+        pill.textContent = text;
       }
-    } catch (e) {}
+      if (unlockSt) {
+        unlockSt.className = 'unlock-remote-status' + (ok ? ' ok' : '');
+        unlockSt.textContent = text;
+      }
+    }
+
+    function connectRemoteTelao(code) {
+      const clean = String(code || '').replace(/\D/g, '').slice(0, 4);
+      if (clean.length < 4) return;
+      remoteRoomCode = clean;
+      const inputEl = document.getElementById('inputTelaoRoom');
+      if (inputEl) inputEl.value = clean;
+
+      const newUrl = `${window.location.pathname}?sala=${clean}`;
+      window.history.replaceState({}, '', newUrl);
+
+      if (remoteReconnectTimer) { clearInterval(remoteReconnectTimer); remoteReconnectTimer = null; }
+      if (remoteConn) { try { remoteConn.close(); } catch (e) {} remoteConn = null; }
+      if (remotePeer) { try { remotePeer.destroy(); } catch (e) {} remotePeer = null; }
+
+      setRemoteStatusUI(false, `🟡 Conectando à sala ${clean}...`);
+
+      const hostPeerId = 'camp9-' + clean;
+      remotePeer = new Peer();
+
+      function openConn() {
+        if (!remotePeer || remotePeer.destroyed || remotePeer.disconnected) return;
+        if (remoteConn && remoteConn.open) return;
+
+        setRemoteStatusUI(false, `🟡 Buscando sala ${clean}...`);
+        remoteConn = remotePeer.connect(hostPeerId, { reliable: true });
+
+        remoteConn.on('open', () => {
+          setRemoteStatusUI(true, `🟢 Sala ${clean} conectada`);
+          remoteConn.send({ type: 'TELAO_HELLO' });
+          sendVoicesToOperator();
+        });
+
+        remoteConn.on('data', handleOperatorMessage);
+
+        remoteConn.on('close', () => {
+          setRemoteStatusUI(false, `🔴 Reconectando sala ${clean}...`);
+          remoteConn = null;
+        });
+
+        remoteConn.on('error', () => {
+          setRemoteStatusUI(false, `🔴 Sem sinal (sala ${clean})`);
+        });
+      }
+
+      remotePeer.on('open', () => {
+        openConn();
+        remoteReconnectTimer = setInterval(() => {
+          if (!remoteConn || !remoteConn.open) openConn();
+        }, 3000);
+      });
+
+      remotePeer.on('error', () => {
+        setRemoteStatusUI(false, `🔴 Erro ao conectar sala ${clean}`);
+      });
+    }
+
+    function connectFromUnlockInput() {
+      const inputEl = document.getElementById('inputTelaoRoom');
+      const code = (inputEl ? inputEl.value : '').replace(/\D/g, '').slice(0, 4);
+      if (code.length < 4) {
+        alert('Digite o código de 4 dígitos exibido no Painel do Operador.');
+        return;
+      }
+      connectRemoteTelao(code);
+    }
+
+    if (remoteRoomCode) {
+      connectRemoteTelao(remoteRoomCode);
+    } else {
+      try {
+        const saved = localStorage.getItem(Bracket9.STORAGE_KEY);
+        if (saved) {
+          currentState = { ...currentState, ...JSON.parse(saved) };
+          lastRenderedViewKey = getVisualScreenKey(currentState);
+          renderAllNow();
+        }
+      } catch (e) {}
+    }
 
     document.getElementById('btnUnlock').addEventListener('click', () => {
+      const inputEl = document.getElementById('inputTelaoRoom');
+      const typedCode = (inputEl ? inputEl.value : '').replace(/\D/g, '').slice(0, 4);
+      if (typedCode.length === 4 && typedCode !== remoteRoomCode) {
+        connectRemoteTelao(typedCode);
+      }
       ensureAudio();
       playSfx('sino');
       document.getElementById('unlockOverlay').style.display = 'none';
       sendVoicesToOperator();
-      channel.postMessage({ type: 'TELAO_READY' });
+      sendToOperator({ type: 'TELAO_READY' });
     });
   </script>
 </body>

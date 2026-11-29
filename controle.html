@@ -726,7 +726,7 @@
 
           <div class="card">
             <h2>
-              <span>📱 Links dos Tablets (PeerJS)</span>
+              <span>📱 Links dos Tablets & Telão</span>
               <span id="hostPeerStatus" style="font-size:0.8rem; color:var(--muted);">Conectando...</span>
             </h2>
             <div class="peer-room-bar">
@@ -748,7 +748,7 @@
               </div>
             </div>
 
-            <div class="tablet-conn-row" style="margin-bottom:0;">
+            <div class="tablet-conn-row">
               <div>
                 <strong>Tablet B (<span id="connTeamB">B</span>):</strong>
                 <span id="connStatusB" class="conn-dot off">⚪ Aguardando...</span>
@@ -756,6 +756,17 @@
               <div class="row-actions">
                 <button class="btn-orange" style="padding:5px 10px; font-size:0.78rem;" onclick="copyTabletLink('b')">📋 Link B</button>
                 <button class="btn-slate" style="padding:5px 8px; font-size:0.78rem;" onclick="openTabletPreview('b')" title="Abrir Tablet B em nova aba">↗</button>
+              </div>
+            </div>
+
+            <div class="tablet-conn-row" style="margin-bottom:0;">
+              <div>
+                <strong>📺 Telão (Edge / Outro PC):</strong>
+                <span id="connStatusTelao" class="conn-dot off">⚪ Local / Aguardando...</span>
+              </div>
+              <div class="row-actions">
+                <button class="btn-dark" style="padding:5px 10px; font-size:0.78rem;" onclick="copyTelaoLink()">📋 Link Telão</button>
+                <button class="btn-slate" style="padding:5px 8px; font-size:0.78rem;" onclick="openTelaoRemote()" title="Abrir Telão com código da sala">↗</button>
               </div>
             </div>
           </div>
@@ -846,6 +857,17 @@
     let roomCode = '';
     let hostPeer = null;
     const tabletConns = { a: null, b: null };
+    const telaoConns = new Set();
+    let hasRemoteTelaoVoices = false;
+
+    function sendToTelao(msg) {
+      channel.postMessage(msg);
+      telaoConns.forEach(conn => {
+        if (conn && conn.open) {
+          try { conn.send(msg); } catch (e) {}
+        }
+      });
+    }
 
     let state = {
       title: 'Desafio da Tabuada — Mineiros - GO',
@@ -925,7 +947,7 @@
       try {
         localStorage.setItem(Bracket9.STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-      channel.postMessage({ type: 'STATE_UPDATE', state, resetTimer });
+      sendToTelao({ type: 'STATE_UPDATE', state, resetTimer });
       broadcastToTablets();
       updateViewButtons();
       renderDuelBanner();
@@ -959,7 +981,7 @@
       syncToTelao(false);
     }
 
-    // === PEERJS (TABLETS) ===
+    // === PEER / FIREBASE (TABLETS E TELÃO REMOTO) ===
     function generateRoomCode() {
       return String(Math.floor(1000 + Math.random() * 9000));
     }
@@ -974,16 +996,23 @@
     }
 
     function regenerateRoom() {
-      if (!confirm('Gerar um novo código de sala? Os tablets precisarão usar o novo link/código.')) return;
+      if (!confirm('Gerar um novo código de sala? Os tablets e o telão remoto precisarão usar o novo link/código.')) return;
       roomCode = generateRoomCode();
       localStorage.setItem(ROOM_STORAGE_KEY, roomCode);
       initHostPeer();
     }
 
-    function buildTabletUrl(side) {
+    function getBaseUrlPrefix() {
       const base = window.location.href.split('?')[0].replace(/controle\.html$/i, '');
-      const prefix = base.endsWith('/') ? base : base + '/';
-      return `${prefix}tablet.html?sala=${roomCode}&lado=${side.toUpperCase()}`;
+      return base.endsWith('/') ? base : base + '/';
+    }
+
+    function buildTabletUrl(side) {
+      return `${getBaseUrlPrefix()}tablet.html?sala=${roomCode}&lado=${side.toUpperCase()}`;
+    }
+
+    function buildTelaoUrl() {
+      return `${getBaseUrlPrefix()}index.html?sala=${roomCode}`;
     }
 
     function copyTabletLink(side) {
@@ -995,8 +1024,32 @@
       });
     }
 
+    function copyTelaoLink() {
+      const url = buildTelaoUrl();
+      navigator.clipboard.writeText(url).then(() => {
+        alert(`Link do Telão (abra no Microsoft Edge) copiado!\n\n${url}`);
+      }).catch(() => {
+        prompt('Copie o link do Telão para abrir no Microsoft Edge:', url);
+      });
+    }
+
     function openTabletPreview(side) {
       window.open(buildTabletUrl(side), '_blank');
+    }
+
+    function openTelaoRemote() {
+      window.open(buildTelaoUrl(), '_blank');
+    }
+
+    function updateTelaoConnUI() {
+      const el = document.getElementById('connStatusTelao');
+      if (!el) return;
+      let openCount = 0;
+      telaoConns.forEach(c => { if (c && c.open) openCount++; });
+      el.className = openCount > 0 ? 'conn-dot on' : 'conn-dot off';
+      el.textContent = openCount > 0
+        ? `🟢 Remoto conectado${openCount > 1 ? ' (' + openCount + ')' : ''}`
+        : '⚪ Local / Aguardando...';
     }
 
     function updateTabletConnUI() {
@@ -1093,7 +1146,9 @@
       if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} hostPeer = null; }
       tabletConns.a = null;
       tabletConns.b = null;
+      telaoConns.clear();
       updateTabletConnUI();
+      updateTelaoConnUI();
 
       document.getElementById('roomCodeDisplay').textContent = roomCode;
       const statusEl = document.getElementById('hostPeerStatus');
@@ -1126,6 +1181,14 @@
             conn._tabletSide = side;
             updateTabletConnUI();
             sendStateToTablet(side);
+          } else if (msg.type === 'TELAO_HELLO') {
+            conn._isTelao = true;
+            telaoConns.add(conn);
+            updateTelaoConnUI();
+            conn.send({ type: 'STATE_UPDATE', state, resetTimer: false });
+            conn.send({ type: 'REQUEST_VOICES' });
+          } else if (msg.type === 'VOICES_LIST' || msg.type === 'TELAO_READY' || msg.type === 'SPEECH_ENDED') {
+            handleTelaoMessage(msg, conn);
           } else if (msg.type === 'SCHOOL_READY' && (msg.side === 'a' || msg.side === 'b')) {
             state.schoolConfirmed[msg.side] = true;
             if (state.schoolConfirmed.a && state.schoolConfirmed.b && state.view === 'espera') {
@@ -1141,6 +1204,10 @@
           if (conn._tabletSide && tabletConns[conn._tabletSide] === conn) {
             tabletConns[conn._tabletSide] = null;
             updateTabletConnUI();
+          }
+          if (conn._isTelao) {
+            telaoConns.delete(conn);
+            updateTelaoConnUI();
           }
         });
       });
@@ -1367,7 +1434,7 @@
       if (countdownTimeout) { clearTimeout(countdownTimeout); countdownTimeout = null; }
       if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
       countdownTarget = null;
-      channel.postMessage({ type: 'COUNTDOWN_STOP' });
+      sendToTelao({ type: 'COUNTDOWN_STOP' });
     }
 
     function startNextQuestionCountdown() {
@@ -1403,7 +1470,7 @@
         ? '⚡ MORTE SÚBITA! Próxima pergunta em...'
         : (info ? `${info.label}: ${info.teamA} × ${info.teamB} — Atenção!` : 'Preparem-se! Próxima pergunta em...');
 
-      channel.postMessage({ type: 'COUNTDOWN_START', duration: COUNTDOWN_SEC, startedAt, labelText });
+      sendToTelao({ type: 'COUNTDOWN_START', duration: COUNTDOWN_SEC, startedAt, labelText });
       syncToTelao(true);
 
       const timerEl = document.getElementById('opTimerVal');
@@ -1721,7 +1788,7 @@
       const voiceName = document.getElementById('voiceSelect').value;
       const rate = parseFloat(document.getElementById('rateSlider').value) || 1.0;
       const autoRelease = allowAutoRelease && document.getElementById('chkAutoUnlock').checked;
-      channel.postMessage({
+      sendToTelao({
         type: 'SPEAK',
         text,
         voiceName,
@@ -1731,13 +1798,17 @@
       });
     }
 
-    function stopSpeech() { channel.postMessage({ type: 'STOP_SPEAK' }); }
-    function sendSfx(kind) { channel.postMessage({ type: 'SFX', kind }); }
+    function stopSpeech() { sendToTelao({ type: 'STOP_SPEAK' }); }
+    function sendSfx(kind) { sendToTelao({ type: 'SFX', kind }); }
 
     function populateVoices(voicesList) {
       const sel = document.getElementById('voiceSelect');
       const prev = sel.value;
-      const list = (voicesList && voicesList.length > 0)
+      const fromTelao = Array.isArray(voicesList) && voicesList.length > 0;
+      if (!fromTelao && hasRemoteTelaoVoices) return;
+      if (fromTelao) hasRemoteTelaoVoices = true;
+
+      const list = fromTelao
         ? voicesList
         : (window.speechSynthesis.getVoices() || [])
             .filter(v => (v.lang || '').toLowerCase().startsWith('pt'))
@@ -1763,7 +1834,7 @@
 
       startOperatorTimer(ROUND_DURATION_SEC, startedAt);
       syncToTelao(false);
-      channel.postMessage({ type: 'TIMER_START', duration: ROUND_DURATION_SEC, startedAt });
+      sendToTelao({ type: 'TIMER_START', duration: ROUND_DURATION_SEC, startedAt });
     }
 
     function closeRound(resetVisual = false) {
@@ -1802,7 +1873,7 @@
     function stopTimer(resetVisual = false) {
       if (opTimerInterval) { clearInterval(opTimerInterval); opTimerInterval = null; }
       opTimerTarget = null;
-      channel.postMessage({ type: 'TIMER_STOP', resetVisual });
+      sendToTelao({ type: 'TIMER_STOP', resetVisual });
     }
 
     // === GESTÃO DOS CONFRONTOS E CHAVEAMENTO ===
@@ -2005,14 +2076,19 @@
       selectActiveMatch(1);
     }
 
-    // === MENSAGENS DO TELÃO ===
-    channel.onmessage = (event) => {
-      const msg = event.data || {};
+    // === MENSAGENS DO TELÃO (LOCAL E REMOTO) ===
+    function handleTelaoMessage(msg, sourceConn) {
+      if (!msg || typeof msg !== 'object') return;
       if (msg.type === 'VOICES_LIST') {
         populateVoices(msg.voices);
       } else if (msg.type === 'TELAO_READY') {
-        syncToTelao(false);
-        channel.postMessage({ type: 'REQUEST_VOICES' });
+        if (sourceConn && sourceConn.open) {
+          sourceConn.send({ type: 'STATE_UPDATE', state, resetTimer: false });
+          sourceConn.send({ type: 'REQUEST_VOICES' });
+        } else {
+          syncToTelao(false);
+          sendToTelao({ type: 'REQUEST_VOICES' });
+        }
       } else if (msg.type === 'SPEECH_ENDED') {
         if (
           msg.autoRelease &&
@@ -2024,6 +2100,10 @@
           openRoundForTablets();
         }
       }
+    }
+
+    channel.onmessage = (event) => {
+      handleTelaoMessage(event.data || {}, null);
     };
 
     // === ATALHOS DE TECLADO ===
@@ -2062,7 +2142,7 @@
     populateVoices();
     fetchQuestions();
     initHostPeer();
-    channel.postMessage({ type: 'REQUEST_VOICES' });
+    sendToTelao({ type: 'REQUEST_VOICES' });
   </script>
 </body>
 </html>
