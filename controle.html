@@ -561,6 +561,72 @@
       font-weight: 800;
       color: var(--navy-deep);
     }
+
+    .cat-switcher {
+      display: inline-flex;
+      background: rgba(11, 27, 59, 0.78);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .cat-switcher button {
+      background: transparent;
+      color: #CFE4F7;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.86rem;
+      box-shadow: none;
+    }
+    .cat-switcher button.active-cat {
+      background: linear-gradient(180deg, #FFE17D, var(--gold));
+      color: var(--navy-deep);
+      box-shadow: 0 2px 0 var(--navy-deep);
+    }
+    .duel-student-line {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #FFE17D;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .participant-card {
+      background: #F6FAFF;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .participant-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .participant-subrow {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .participant-subrow-2 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+    .participant-card input, .participant-card select {
+      padding: 6px 8px;
+      font-size: 0.84rem;
+    }
   </style>
 </head>
 <body>
@@ -568,7 +634,11 @@
   <div class="topbar">
     <div class="topbar-left">
       <img src="logo.png" alt="Logo" class="topbar-logo" onerror="this.style.display='none'">
-      <h1>🎛️ Desafio da Tabuada — Operador</h1>
+      <h1>🎛️ Desafio da Tabuada</h1>
+      <div class="cat-switcher" title="Alternar entre as disputas do 4º Ano e 5º Ano">
+        <button id="catBtn-4ano" class="active-cat" onclick="switchCategory('4ano')">📘 4º Ano</button>
+        <button id="catBtn-5ano" onclick="switchCategory('5ano')">📙 5º Ano</button>
+      </div>
       <button class="btn-orange" style="padding:6px 12px; font-size:0.8rem;" onclick="window.open('index.html', '_blank')">↗ Abrir Telão</button>
     </div>
     <div class="view-switcher">
@@ -584,7 +654,7 @@
   <div class="tabs">
     <button class="tab-btn active" onclick="openTab('live', this)">🎮 Ao Vivo (Disputa & Tablets)</button>
     <button class="tab-btn" onclick="openTab('bracket', this)">🏆 Chaveamento (9 Escolas)</button>
-    <button class="tab-btn" onclick="openTab('config', this)">⚙️ Escolas & Perguntas</button>
+    <button class="tab-btn" onclick="openTab('config', this)">⚙️ Escolas, Alunos & Perguntas</button>
   </div>
 
   <div class="container">
@@ -596,10 +666,11 @@
       <div class="duel-banner">
         <div class="duel-banner-top">
           <div class="row-actions">
-            <span class="duel-badge" id="duelBadge">Jogo 1 — Melhor de 3</span>
+            <span class="duel-badge" id="duelBadge">4º Ano · Jogo 1 — Melhor de 3</span>
             <span class="sudden-tag" id="opSuddenTag" style="display:none;">⚡ MORTE SÚBITA</span>
           </div>
           <div class="row-actions">
+            <button class="btn-orange" style="padding:6px 12px; font-size:0.8rem;" onclick="callCurrentMatchStudents()" title="Chamar os dois alunos e professores por voz no Telão (atalho C)">📣 Chamar Alunos (C)</button>
             <select id="activeMatchSelect" style="width:auto; font-size:0.84rem; background:#0B1B3B; color:#fff; border-color:#5BB2E6;" onchange="selectActiveMatch(this.value)"></select>
             <button class="btn-slate" style="padding:6px 10px; font-size:0.78rem;" onclick="declareWinnerManual(0)" title="Encerrar disputa dando vitória ao Tablet A">🏆 Vence A</button>
             <button class="btn-slate" style="padding:6px 10px; font-size:0.78rem;" onclick="declareWinnerManual(1)" title="Encerrar disputa dando vitória ao Tablet B">🏆 Vence B</button>
@@ -611,6 +682,7 @@
             <div class="duel-team-info">
               <div class="duel-mesa-label label-a">📱 Tablet A</div>
               <div class="duel-school-name" id="bannerSchoolA">Escola A</div>
+              <div class="duel-student-line" id="bannerStudentA"></div>
               <div class="duel-sub-status" id="bannerReadyA">⏳ Aguardando escola clicar no tablet</div>
             </div>
             <div class="duel-score-box">
@@ -626,6 +698,7 @@
             <div class="duel-team-info">
               <div class="duel-mesa-label label-b">📱 Tablet B</div>
               <div class="duel-school-name" id="bannerSchoolB">Escola B</div>
+              <div class="duel-student-line" id="bannerStudentB"></div>
               <div class="duel-sub-status" id="bannerReadyB">⏳ Aguardando escola clicar no tablet</div>
             </div>
             <div class="duel-score-box">
@@ -649,7 +722,10 @@
           <div class="card">
             <h2>
               <span>📚 1. Bloco de Dificuldade & Próxima Pergunta</span>
-              <div style="display:flex; gap:12px; font-size:0.8rem; font-weight:700; color:var(--muted);">
+              <div style="display:flex; gap:10px; font-size:0.78rem; font-weight:700; color:var(--muted); flex-wrap:wrap;">
+                <label style="display:flex; align-items:center; gap:5px; cursor:pointer;" title="Ao clicar em Nova Disputa, chama automaticamente os alunos e professores por voz">
+                  <input type="checkbox" id="chkAutoCallStudents" checked> Chamar alunos auto
+                </label>
                 <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
                   <input type="checkbox" id="chkAutoRead" checked> Ler automático
                 </label>
@@ -811,10 +887,11 @@
 
       <div class="card">
         <h2>
-          <span>👥 Cadastro das 9 Escolas (Chaves A até I)</span>
+          <span id="configTeamsTitle">👥 Cadastro das 9 Escolas e Alunos — 4º Ano</span>
           <div class="row-actions">
+            <button class="btn-slate" onclick="restoreDefaultParticipants()">🔄 Restaurar Padrão</button>
             <button class="btn-orange" onclick="shuffleTeams()">🔀 Embaralhar Ordem</button>
-            <button class="btn-primary" onclick="saveTeams()">💾 Salvar Equipes</button>
+            <button class="btn-primary" onclick="saveTeams()">💾 Salvar Equipes & Alunos</button>
           </div>
         </h2>
         <div class="teams-grid" id="teamsInputs"></div>
@@ -869,29 +946,51 @@
       });
     }
 
-    let state = {
-      title: 'Desafio da Tabuada — Mineiros - GO',
-      view: 'espera',
-      teams: Bracket9.defaultTeams(),
-      results: {},
-      activeMatchId: 1,
-      matchPoints: { a: 0, b: 0 },
-      validRounds: 0,
-      schoolConfirmed: { a: false, b: false },
-      currentQuestion: null,
-      currentBlock: null,
-      roundStatus: 'idle',
-      tabletAnswers: { a: null, b: null },
-      lastRoundSummary: null,
-      lastMatchResult: null,
-      pendingMatchVictory: null,
-      bothScoreOnTie: false,
-      isSuddenDeath: false,
-      isDecisive: false,
-      usedQuestionIds: []
-    };
+    function createFreshState(category) {
+      const cat = category === '5ano' ? '5ano' : '4ano';
+      return {
+        title: 'Desafio da Tabuada — Mineiros - GO',
+        category: cat,
+        view: 'espera',
+        teams: Bracket9.defaultTeams(),
+        participants: Bracket9.defaultParticipants(cat),
+        results: {},
+        activeMatchId: 1,
+        matchPoints: { a: 0, b: 0 },
+        validRounds: 0,
+        schoolConfirmed: { a: false, b: false },
+        currentQuestion: null,
+        currentBlock: null,
+        roundStatus: 'idle',
+        tabletAnswers: { a: null, b: null },
+        lastRoundSummary: null,
+        lastMatchResult: null,
+        pendingMatchVictory: null,
+        bothScoreOnTie: false,
+        isSuddenDeath: false,
+        isDecisive: false,
+        usedQuestionIds: []
+      };
+    }
+
+    let state = createFreshState('4ano');
 
     // === UTILITÁRIOS ===
+    function getCategoryLabel() {
+      const cat = state.category === '5ano' ? '5ano' : '4ano';
+      return (Bracket9.CATEGORIES && Bracket9.CATEGORIES[cat]) ? Bracket9.CATEGORIES[cat].label : '4º Ano';
+    }
+
+    function updateCategoryButtons() {
+      const cat = state.category === '5ano' ? '5ano' : '4ano';
+      ['4ano', '5ano'].forEach(c => {
+        const btn = document.getElementById('catBtn-' + c);
+        if (btn) btn.classList.toggle('active-cat', cat === c);
+      });
+      const cfgTitle = document.getElementById('configTeamsTitle');
+      if (cfgTitle) cfgTitle.textContent = `👥 Cadastro das 9 Escolas e Alunos — ${getCategoryLabel()}`;
+    }
+
     function sortedMatches() {
       return Bracket9.allMatches().slice().sort((a, b) => a.id - b.id);
     }
@@ -903,7 +1002,17 @@
       const a = Bracket9.resolveSlot(m.s[0], state.teams, state.results);
       const b = Bracket9.resolveSlot(m.s[1], state.teams, state.results);
       if (!a.decided || !b.decided) return null;
-      return { id: m.id, label: m.label, teamA: a.name, teamB: b.name };
+      const parts = state.participants || Bracket9.defaultParticipants(state.category);
+      return {
+        id: m.id,
+        label: m.label,
+        teamA: a.name,
+        teamB: b.name,
+        seedA: a.seed,
+        seedB: b.seed,
+        partA: a.seed ? (parts[a.seed] || null) : null,
+        partB: b.seed ? (parts[b.seed] || null) : null
+      };
     }
 
     function computeMatchTensionFlags() {
@@ -924,12 +1033,21 @@
     }
 
     // === PERSISTÊNCIA E SINCRONIZAÇÃO ===
-    function loadSavedState() {
+    function loadSavedState(forceCategory) {
+      const cat = forceCategory
+        ? (forceCategory === '5ano' ? '5ano' : '4ano')
+        : (localStorage.getItem(Bracket9.ACTIVE_CATEGORY_KEY) === '5ano' ? '5ano' : '4ano');
+      state = createFreshState(cat);
       try {
-        const raw = localStorage.getItem(Bracket9.STORAGE_KEY);
+        const raw = localStorage.getItem(Bracket9.storageKeyFor(cat));
         if (raw) {
           const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
+          state = {
+            ...state,
+            ...parsed,
+            category: cat,
+            participants: { ...Bracket9.defaultParticipants(cat), ...(parsed.participants || {}) }
+          };
           if (!state.title || state.title === 'Campeonato de Perguntas e Tabuada') {
             state.title = 'Desafio da Tabuada — Mineiros - GO';
           }
@@ -940,16 +1058,45 @@
           if (state.roundStatus === 'countdown') state.roundStatus = 'idle';
         }
       } catch (e) {}
+      try {
+        localStorage.setItem(Bracket9.ACTIVE_CATEGORY_KEY, cat);
+      } catch (e) {}
+    }
+
+    function switchCategory(cat) {
+      const target = cat === '5ano' ? '5ano' : '4ano';
+      if (state.category === target) return;
+      if (state.roundStatus === 'open' || state.roundStatus === 'reading' || state.roundStatus === 'countdown') {
+        if (!confirm('Há uma pergunta em andamento! Trocar de categoria agora vai cancelar esta rodada. Continuar?')) return;
+      }
+      cancelCountdown();
+      stopSpeech();
+      stopTimer(true);
+      try {
+        localStorage.setItem(Bracket9.storageKeyFor(state.category), JSON.stringify(state));
+        localStorage.setItem(Bracket9.ACTIVE_CATEGORY_KEY, target);
+      } catch (e) {}
+
+      loadSavedState(target);
+      renderConfigPanel();
+      renderActiveMatchSelect();
+      renderBracketPanel();
+      renderBlocks();
+      renderQuestionPreview();
+      syncToTelao(true);
+      updateCategoryButtons();
     }
 
     function syncToTelao(resetTimer = false) {
       computeMatchTensionFlags();
       try {
-        localStorage.setItem(Bracket9.STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(Bracket9.ACTIVE_CATEGORY_KEY, state.category || '4ano');
+        localStorage.setItem(Bracket9.storageKeyFor(state.category), JSON.stringify(state));
       } catch (e) {}
       sendToTelao({ type: 'STATE_UPDATE', state, resetTimer });
       broadcastToTablets();
       updateViewButtons();
+      updateCategoryButtons();
       renderDuelBanner();
       renderAnswersMonitor();
       updateActionButtons();
@@ -1070,6 +1217,7 @@
       const teamA = info ? info.teamA : 'Mesa A';
       const teamB = info ? info.teamB : 'Mesa B';
       const teamName = side === 'a' ? teamA : teamB;
+      const myPart = info ? (side === 'a' ? info.partA : info.partB) : null;
 
       let safeQuestion = null;
       if (state.currentQuestion && state.roundStatus !== 'idle' && state.roundStatus !== 'countdown') {
@@ -1090,9 +1238,14 @@
         type: 'SYNC_TABLET',
         matchId: info ? info.id : null,
         matchLabel: info ? info.label : '',
+        categoryLabel: getCategoryLabel(),
         teamA,
         teamB,
         teamName,
+        studentName: myPart && myPart.student ? myPart.student : '',
+        studentCallName: myPart && myPart.callName ? myPart.callName : '',
+        turma: myPart && myPart.turma ? myPart.turma : '',
+        teacherLabel: Bracket9.formatTeacherLabel(myPart),
         matchPoints: state.matchPoints,
         schoolConfirmed: !!(state.schoolConfirmed && state.schoolConfirmed[side]),
         question: safeQuestion,
@@ -1230,6 +1383,12 @@
     }
 
     // === RENDERIZAÇÃO DO BANNER DA DISPUTA ===
+    function formatBannerStudent(part) {
+      if (!part || !part.student) return '';
+      const tLabel = Bracket9.formatTeacherLabel(part);
+      return `👤 ${part.student}${part.turma ? ' (' + part.turma + ')' : ''}${tLabel ? ' · ' + tLabel : ''}`;
+    }
+
     function renderDuelBanner() {
       const vic = state.pendingMatchVictory;
       const info = getActiveMatchInfo();
@@ -1238,6 +1397,8 @@
 
       document.getElementById('bannerSchoolA').textContent = nameA;
       document.getElementById('bannerSchoolB').textContent = nameB;
+      document.getElementById('bannerStudentA').textContent = formatBannerStudent(vic ? vic.partA : (info ? info.partA : null));
+      document.getElementById('bannerStudentB').textContent = formatBannerStudent(vic ? vic.partB : (info ? info.partB : null));
       document.getElementById('bannerPtsA').textContent = vic ? vic.scoreA : (state.matchPoints?.a ?? 0);
       document.getElementById('bannerPtsB').textContent = vic ? vic.scoreB : (state.matchPoints?.b ?? 0);
 
@@ -1247,10 +1408,10 @@
       if (elConnB) elConnB.textContent = nameB;
 
       document.getElementById('duelBadge').textContent = vic
-        ? `🏆 ${vic.matchLabel} — Encerrado`
+        ? `🏆 ${getCategoryLabel()} · ${vic.matchLabel} — Encerrado`
         : (info
-          ? `${info.label} — Melhor de 3`
-          : (Bracket9.isFinished(state.results) ? '🏆 Campeonato Finalizado' : 'Selecione um jogo'));
+          ? `${getCategoryLabel()} · ${info.label} — Melhor de 3`
+          : (Bracket9.isFinished(state.results) ? `🏆 ${getCategoryLabel()} Finalizado` : 'Selecione um jogo'));
 
       const suddenTag = document.getElementById('opSuddenTag');
       if (!vic && state.isSuddenDeath) {
@@ -1643,10 +1804,13 @@
         matchLabel: info.label,
         teamA: info.teamA,
         teamB: info.teamB,
+        partA: info.partA || null,
+        partB: info.partB || null,
         scoreA,
         scoreB,
         winnerIdx,
         winnerName,
+        winnerParticipant: winnerIdx === 0 ? (info.partA || null) : (info.partB || null),
         lastRoundSummary: state.lastRoundSummary || null,
         isTournamentFinal: Bracket9.isFinished(state.results)
       };
@@ -1703,6 +1867,11 @@
       renderActiveMatchSelect();
       renderBracketPanel();
       renderQuestionPreview();
+
+      const autoCallEl = document.getElementById('chkAutoCallStudents');
+      if (nextMatch && autoCallEl && autoCallEl.checked) {
+        setTimeout(() => callCurrentMatchStudents(), 750);
+      }
     }
 
     function renderQuestionPreview() {
@@ -1795,6 +1964,30 @@
         rate,
         questionId: state.currentQuestion.id,
         autoRelease
+      });
+    }
+
+    function callCurrentMatchStudents() {
+      const info = getActiveMatchInfo();
+      if (!info) return alert('Nenhum confronto ativo para chamar.');
+      const text = Bracket9.buildMatchCallSpeech(
+        info.label,
+        state.category,
+        info.teamA,
+        info.partA,
+        info.teamB,
+        info.partB
+      );
+      const voiceName = document.getElementById('voiceSelect').value;
+      const rate = parseFloat(document.getElementById('rateSlider').value) || 1.0;
+      sendToTelao({
+        type: 'SPEAK',
+        text,
+        voiceName,
+        rate,
+        questionId: null,
+        autoRelease: false,
+        pillText: '📣 Chamando alunos...'
       });
     }
 
@@ -1918,6 +2111,10 @@
     function putMatchOnStage(matchId) {
       selectActiveMatch(matchId);
       openTab('live', document.querySelectorAll('.tab-btn')[0]);
+      const autoCallEl = document.getElementById('chkAutoCallStudents');
+      if (autoCallEl && autoCallEl.checked) {
+        setTimeout(() => callCurrentMatchStudents(), 750);
+      }
     }
 
     function changePoints(side, delta) {
@@ -1938,10 +2135,18 @@
       if (!m) return;
       const a = Bracket9.resolveSlot(m.s[0], state.teams, state.results);
       const b = Bracket9.resolveSlot(m.s[1], state.teams, state.results);
+      const parts = state.participants || Bracket9.defaultParticipants(state.category);
       const winName = winnerIdx === 0 ? a.name : b.name;
       if (!confirm(`Confirmar vitória de "${winName}" no ${m.label}?`)) return;
       showMatchVictoryScreen(
-        { id: m.id, label: m.label, teamA: a.name, teamB: b.name },
+        {
+          id: m.id,
+          label: m.label,
+          teamA: a.name,
+          teamB: b.name,
+          partA: a.seed ? (parts[a.seed] || null) : null,
+          partB: b.seed ? (parts[b.seed] || null) : null
+        },
         winnerIdx,
         winnerIdx === 0 ? 2 : 0,
         winnerIdx === 1 ? 2 : 0
@@ -2024,15 +2229,63 @@
       }
     }
 
-    // === CONFIGURAÇÃO DE EQUIPES E TÍTULO ===
+    // === CONFIGURAÇÃO DE EQUIPES, ALUNOS E TÍTULO ===
     function renderConfigPanel() {
       document.getElementById('inputTitle').value = state.title || '';
       document.getElementById('chkBothScore').checked = !!state.bothScoreOnTie;
-      document.getElementById('teamsInputs').innerHTML = Bracket9.SEEDS.map(seed => `
-        <div class="team-input-row">
-          <div class="seed-tag">${seed}</div>
-          <input type="text" id="team_input_${seed}" value="${Bracket9.escapeHTML(state.teams[seed] || '')}" placeholder="Nome da escola ${seed}">
-        </div>`).join('');
+      updateCategoryButtons();
+      const parts = state.participants || Bracket9.defaultParticipants(state.category);
+      document.getElementById('teamsInputs').innerHTML = Bracket9.SEEDS.map(seed => {
+        const p = parts[seed] || {};
+        return `
+          <div class="participant-card">
+            <div class="participant-card-top">
+              <div class="seed-tag">${seed}</div>
+              <input type="text" id="team_input_${seed}" value="${Bracket9.escapeHTML(state.teams[seed] || '')}" placeholder="Nome da escola ${seed}">
+            </div>
+            <input type="text" id="student_input_${seed}" value="${Bracket9.escapeHTML(p.student || '')}" placeholder="Nome completo do(a) aluno(a)">
+            <div class="participant-subrow">
+              <input type="text" id="callname_input_${seed}" value="${Bracket9.escapeHTML(p.callName || '')}" placeholder="Nome para voz">
+              <input type="text" id="turma_input_${seed}" style="width:68px;" value="${Bracket9.escapeHTML(p.turma || '')}" placeholder="Turma">
+              <select id="sgender_input_${seed}" style="width:86px;" title="Gênero do(a) aluno(a)">
+                <option value="M" ${p.studentGender !== 'F' ? 'selected' : ''}>Aluno</option>
+                <option value="F" ${p.studentGender === 'F' ? 'selected' : ''}>Aluna</option>
+              </select>
+            </div>
+            <div class="participant-subrow-2">
+              <input type="text" id="teacher_input_${seed}" value="${Bracket9.escapeHTML(p.teacher || '')}" placeholder="Professor(a)">
+              <select id="tgender_input_${seed}" style="width:112px;" title="Gênero do(a) professor(a)">
+                <option value="F" ${p.teacherGender !== 'M' ? 'selected' : ''}>Professora</option>
+                <option value="M" ${p.teacherGender === 'M' ? 'selected' : ''}>Professor</option>
+              </select>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function readParticipantsFromConfig() {
+      const teams = {};
+      const participants = {};
+      Bracket9.SEEDS.forEach(seed => {
+        const prev = (state.participants && state.participants[seed]) || {};
+        teams[seed] = (document.getElementById('team_input_' + seed)?.value || '').trim() || `Equipe ${seed}`;
+        const student = (document.getElementById('student_input_' + seed)?.value || '').trim();
+        const callName = (document.getElementById('callname_input_' + seed)?.value || '').trim();
+        const turma = (document.getElementById('turma_input_' + seed)?.value || '').trim();
+        const studentGender = document.getElementById('sgender_input_' + seed)?.value === 'F' ? 'F' : 'M';
+        const teacher = (document.getElementById('teacher_input_' + seed)?.value || '').trim();
+        const teacherGender = document.getElementById('tgender_input_' + seed)?.value === 'M' ? 'M' : 'F';
+        participants[seed] = {
+          ...prev,
+          student,
+          callName: callName || (student ? student.split(/\s+/)[0] : ''),
+          studentGender,
+          turma,
+          teacher,
+          teacherGender
+        };
+      });
+      return { teams, participants };
     }
 
     function saveTitle() {
@@ -2042,28 +2295,39 @@
     }
 
     function saveTeams() {
-      const updated = {};
-      Bracket9.SEEDS.forEach(seed => {
-        const val = document.getElementById('team_input_' + seed).value.trim();
-        updated[seed] = val || `Equipe ${seed}`;
-      });
-      state.teams = updated;
+      const { teams, participants } = readParticipantsFromConfig();
+      state.teams = teams;
+      state.participants = participants;
       syncToTelao(false);
       renderActiveMatchSelect();
       renderBracketPanel();
-      alert('Equipes salvas!');
+      alert(`Equipes e alunos do ${getCategoryLabel()} salvos!`);
+    }
+
+    function restoreDefaultParticipants() {
+      if (!confirm(`Restaurar os nomes padrão das escolas, alunos e professores do ${getCategoryLabel()}?`)) return;
+      state.teams = Bracket9.defaultTeams();
+      state.participants = Bracket9.defaultParticipants(state.category);
+      renderConfigPanel();
+      syncToTelao(false);
+      renderActiveMatchSelect();
+      renderBracketPanel();
     }
 
     function shuffleTeams() {
       if (Object.keys(state.results).length > 0) {
         if (!confirm('Já existem jogos registrados! Continuar embaralhando?')) return;
       }
-      const names = Bracket9.SEEDS.map(s => document.getElementById('team_input_' + s).value.trim() || `Equipe ${s}`);
-      for (let i = names.length - 1; i > 0; i--) {
+      const { teams, participants } = readParticipantsFromConfig();
+      const entries = Bracket9.SEEDS.map(s => ({ team: teams[s], part: participants[s] }));
+      for (let i = entries.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [names[i], names[j]] = [names[j], names[i]];
+        [entries[i], entries[j]] = [entries[j], entries[i]];
       }
-      Bracket9.SEEDS.forEach((seed, i) => { state.teams[seed] = names[i]; });
+      Bracket9.SEEDS.forEach((seed, i) => {
+        state.teams[seed] = entries[i].team;
+        state.participants[seed] = entries[i].part;
+      });
       renderConfigPanel();
       syncToTelao(false);
       renderActiveMatchSelect();
@@ -2071,7 +2335,7 @@
     }
 
     function resetBracketResults() {
-      if (!confirm('Apagar TODOS os resultados da chave e voltar para o Jogo 1?')) return;
+      if (!confirm(`Apagar TODOS os resultados da chave do ${getCategoryLabel()} e voltar para o Jogo 1?`)) return;
       state.results = {};
       selectActiveMatch(1);
     }
@@ -2125,12 +2389,15 @@
         speakCurrent(true, true);
       } else if (e.key.toLowerCase() === 's') {
         stopSpeech();
+      } else if (e.key.toLowerCase() === 'c') {
+        callCurrentMatchStudents();
       }
     });
 
     // === INICIALIZAÇÃO ===
     loadSavedState();
     roomCode = getOrCreateRoomCode();
+    updateCategoryButtons();
     renderConfigPanel();
     renderActiveMatchSelect();
     renderBracketPanel();

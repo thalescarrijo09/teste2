@@ -322,8 +322,19 @@
     }
     .enter-school-name {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-size: clamp(1.8rem, 4.4vw, 2.75rem);
       color: var(--navy-deep);
+    }
+    .enter-student-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.15rem, 2.6vw, 1.65rem);
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .enter-teacher-name {
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 800;
+      color: #3A2500;
     }
     .enter-school-sub {
       font-size: 1.05rem;
@@ -594,6 +605,8 @@
       <div class="checkin-hint" id="checkinHint">A próxima equipe desta mesa deve clicar no botão abaixo com o nome da sua escola para iniciar:</div>
       <button id="btnSchoolEnter" onclick="confirmSchoolEntry()">
         <span class="enter-school-name" id="enterSchoolName">Escola</span>
+        <span class="enter-student-name" id="enterStudentName" style="display:none;"></span>
+        <span class="enter-teacher-name" id="enterTeacherName" style="display:none;"></span>
         <span class="enter-school-sub">👆 TOQUE AQUI PARA ENTRAR NA DISPUTA</span>
       </button>
     </section>
@@ -814,7 +827,10 @@
 
     function renderUI() {
       const s = remoteState;
-      document.getElementById('teamName').textContent = s.teamName || (side === 'b' ? 'Mesa B' : 'Mesa A');
+      const baseTeam = s.teamName || (side === 'b' ? 'Mesa B' : 'Mesa A');
+      document.getElementById('teamName').textContent = s.studentCallName
+        ? `${baseTeam} · ${s.studentCallName}`
+        : baseTeam;
 
       const sb = document.getElementById('miniScoreboard');
       if (s.connectedOnce && !s.tournamentFinished && s.matchId) {
@@ -943,10 +959,25 @@
       stopLocalTimer(true);
       if (s.connectedOnce && s.matchId && !s.schoolConfirmed) {
         showPane('checkin');
-        document.getElementById('checkinMatchLabel').textContent = `${s.matchLabel}: ${s.teamA} × ${s.teamB}`;
+        const catTag = s.categoryLabel ? ` (${s.categoryLabel})` : '';
+        document.getElementById('checkinMatchLabel').textContent = `${s.matchLabel}${catTag}: ${s.teamA} × ${s.teamB}`;
         document.getElementById('enterSchoolName').textContent = `🏫 ${s.teamName}`;
+        const stEl = document.getElementById('enterStudentName');
+        const trEl = document.getElementById('enterTeacherName');
+        if (s.studentName) {
+          stEl.textContent = `👤 ${s.studentName}${s.turma ? ' (' + s.turma + ')' : ''}`;
+          stEl.style.display = 'block';
+        } else {
+          stEl.style.display = 'none';
+        }
+        if (s.teacherLabel) {
+          trEl.textContent = `📚 ${s.teacherLabel}`;
+          trEl.style.display = 'block';
+        } else {
+          trEl.style.display = 'none';
+        }
         strip.className = 'status-strip reading';
-        strip.textContent = `📢 Próximo confronto: ${s.teamA} × ${s.teamB}`;
+        strip.textContent = `📢 Próximo confronto${catTag}: ${s.teamA} × ${s.teamB}`;
         return;
       }
 
@@ -1040,9 +1071,14 @@
           connectedOnce: true,
           matchId: msg.matchId ?? null,
           matchLabel: msg.matchLabel || '',
+          categoryLabel: msg.categoryLabel || '',
           teamA: msg.teamA || 'Mesa A',
           teamB: msg.teamB || 'Mesa B',
           teamName: msg.teamName || (side === 'b' ? 'Mesa B' : 'Mesa A'),
+          studentName: msg.studentName || '',
+          studentCallName: msg.studentCallName || '',
+          turma: msg.turma || '',
+          teacherLabel: msg.teacherLabel || '',
           matchPoints: msg.matchPoints || { a: 0, b: 0 },
           schoolConfirmed: !!msg.schoolConfirmed,
           question: msg.question || null,

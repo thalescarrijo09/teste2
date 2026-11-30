@@ -392,7 +392,7 @@
     .last-win-banner.visible { display: block; animation: popIn 0.45s ease; }
 
     .espera-logo {
-      height: clamp(210px, 34vh, 330px);
+      height: clamp(175px, 28vh, 275px);
       width: auto;
       filter: drop-shadow(0 14px 28px rgba(11, 27, 59, 0.6));
       animation: logoFloat 3.4s ease-in-out infinite;
@@ -403,7 +403,7 @@
     }
     .espera-title {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.8rem, 3.4vw, 2.75rem);
+      font-size: clamp(1.7rem, 3.2vw, 2.55rem);
       font-weight: 700;
       color: var(--gold);
       text-shadow: 0 4px 0 var(--navy-deep), 0 8px 20px rgba(0,0,0,0.35);
@@ -412,8 +412,9 @@
       background: rgba(18, 43, 89, 0.9);
       border: 4px solid var(--gold);
       border-radius: 26px;
-      padding: 18px 40px;
-      min-width: 74%;
+      padding: 16px 34px;
+      min-width: 78%;
+      max-width: 94%;
       box-shadow: 0 10px 0 var(--navy-deep), 0 20px 45px rgba(0,0,0,0.45);
     }
     .match-spotlight .match-tag {
@@ -422,31 +423,32 @@
       color: #FFFDF5;
       border: 3px solid var(--gold);
       font-family: 'Fredoka', sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       padding: 6px 26px;
       border-radius: 999px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       text-transform: uppercase;
       box-shadow: 0 4px 0 var(--navy-deep);
     }
     .spotlight-teams {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 24px;
+      align-items: stretch;
+      gap: 20px;
     }
     .spot-team-box {
       background: rgba(255, 253, 245, 0.08);
       border: 2px solid rgba(255, 253, 245, 0.16);
       border-radius: 18px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 4px;
     }
     .spot-mesa {
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 900;
       padding: 3px 14px;
       border-radius: 999px;
@@ -456,9 +458,28 @@
     .mesa-b { background: var(--gold); color: var(--navy-deep); }
     .spot-name {
       font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.85rem, 3.8vw, 3rem);
+      font-size: clamp(1.55rem, 3vw, 2.45rem);
       color: #fff;
+      line-height: 1.1;
       text-shadow: 0 3px 0 var(--navy-deep);
+    }
+    .spot-student {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.05rem, 1.85vw, 1.48rem);
+      color: var(--gold);
+      text-shadow: 0 2px 0 var(--navy-deep);
+      line-height: 1.2;
+    }
+    .spot-teacher {
+      font-size: clamp(0.88rem, 1.3vw, 1.08rem);
+      font-weight: 800;
+      color: #DDF0FF;
+    }
+    .vic-winner-sub {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.25rem, 2.3vw, 1.85rem);
+      color: #FFFDF5;
+      text-shadow: 0 2px 0 var(--navy-deep);
     }
     .spot-ready { font-size: 0.98rem; font-weight: 800; color: var(--muted); }
     .spot-ready.ok { color: #86EFAC; }
@@ -1135,12 +1156,16 @@
           <div class="spot-team-box">
             <span class="spot-mesa mesa-a">Tablet A</span>
             <span class="spot-name" id="esperaTeamA">Escola A</span>
+            <span class="spot-student" id="esperaStudentA"></span>
+            <span class="spot-teacher" id="esperaTeacherA"></span>
             <span class="spot-ready" id="esperaReadyA">Aguardando entrada no tablet...</span>
           </div>
           <span class="spotlight-vs">VS</span>
           <div class="spot-team-box">
             <span class="spot-mesa mesa-b">Tablet B</span>
             <span class="spot-name" id="esperaTeamB">Escola B</span>
+            <span class="spot-student" id="esperaStudentB"></span>
+            <span class="spot-teacher" id="esperaTeacherB"></span>
             <span class="spot-ready" id="esperaReadyB">Aguardando entrada no tablet...</span>
           </div>
         </div>
@@ -1219,6 +1244,7 @@
       <div class="vic-winner-card">
         <div class="vic-label" id="vicWinnerLabel">🏆 ESCOLA VENCEDORA</div>
         <div class="vic-winner-name" id="vicWinnerName">Escola</div>
+        <div class="vic-winner-sub" id="vicWinnerSub" style="display:none;"></div>
       </div>
       <div class="vic-score-board">
         <span class="vic-score-team" id="vicTeamA">Escola A</span>
@@ -1291,8 +1317,10 @@
 
     let currentState = {
       title: 'Desafio da Tabuada — Mineiros - GO',
+      category: '4ano',
       view: 'espera',
       teams: Bracket9.defaultTeams(),
+      participants: Bracket9.defaultParticipants('4ano'),
       results: {},
       activeMatchId: 1,
       matchPoints: { a: 0, b: 0 },
@@ -1470,7 +1498,7 @@
       if (!timerInterval) setAudioPill('', '');
     }
 
-    function speakText(text, voiceName, rate = 1.0, questionId = null, autoRelease = false) {
+    function speakText(text, voiceName, rate = 1.0, questionId = null, autoRelease = false, pillText = '') {
       activeSpeechToken++;
       const myToken = activeSpeechToken;
       window.speechSynthesis.cancel();
@@ -1493,7 +1521,7 @@
 
       utter.onstart = () => {
         if (myToken !== activeSpeechToken) return;
-        setAudioPill('🔊 Lendo pergunta...', 'speaking');
+        setAudioPill(pillText || '🔊 Lendo pergunta...', 'speaking');
       };
 
       utter.onend = () => {
@@ -1585,6 +1613,11 @@
     }
 
     // === RENDERIZAÇÃO ===
+    function getCategoryLabel() {
+      const cat = currentState.category === '5ano' ? '5ano' : '4ano';
+      return (Bracket9.CATEGORIES && Bracket9.CATEGORIES[cat]) ? Bracket9.CATEGORIES[cat].label : '4º Ano';
+    }
+
     function getActiveMatchTeams() {
       const s = currentState;
       if (!s.activeMatchId) return null;
@@ -1593,7 +1626,16 @@
       const a = Bracket9.resolveSlot(m.s[0], s.teams, s.results);
       const b = Bracket9.resolveSlot(m.s[1], s.teams, s.results);
       if (!a.decided || !b.decided) return null;
-      return { label: m.label, teamA: a.name, teamB: b.name };
+      const parts = s.participants || Bracket9.defaultParticipants(s.category);
+      return {
+        label: m.label,
+        teamA: a.name,
+        teamB: b.name,
+        seedA: a.seed,
+        seedB: b.seed,
+        partA: a.seed ? (parts[a.seed] || null) : null,
+        partB: b.seed ? (parts[b.seed] || null) : null
+      };
     }
 
     function formatSec(ms) {
@@ -1643,8 +1685,10 @@
 
     function renderAllNow() {
       const s = currentState;
-      const displayTitle = (!s.title || s.title === 'Campeonato de Perguntas e Tabuada')
+      const baseTitle = (!s.title || s.title === 'Campeonato de Perguntas e Tabuada')
         ? 'Desafio da Tabuada — Mineiros - GO' : s.title;
+      const catLabel = getCategoryLabel();
+      const displayTitle = `${baseTitle} (${catLabel})`;
 
       document.getElementById('headerTitle').textContent = displayTitle;
       document.getElementById('esperaTitle').textContent = displayTitle;
@@ -1695,17 +1739,48 @@
 
       if (info) {
         box.style.display = 'block';
-        document.getElementById('esperaMatchLabel').textContent = `📢 PRÓXIMO CONFRONTO — ${info.label}`;
+        document.getElementById('esperaMatchLabel').textContent = `📢 PRÓXIMO CONFRONTO (${getCategoryLabel()}) — ${info.label}`;
         document.getElementById('esperaTeamA').textContent = info.teamA;
         document.getElementById('esperaTeamB').textContent = info.teamB;
+
+        const stA = document.getElementById('esperaStudentA');
+        const stB = document.getElementById('esperaStudentB');
+        const trA = document.getElementById('esperaTeacherA');
+        const trB = document.getElementById('esperaTeacherB');
+
+        if (info.partA && info.partA.student) {
+          stA.textContent = `👤 ${info.partA.student}${info.partA.turma ? ' (' + info.partA.turma + ')' : ''}`;
+          stA.style.display = 'block';
+          const tLabelA = Bracket9.formatTeacherLabel(info.partA);
+          trA.textContent = tLabelA ? `📚 ${tLabelA}` : '';
+          trA.style.display = tLabelA ? 'block' : 'none';
+        } else {
+          stA.textContent = '';
+          stA.style.display = 'none';
+          trA.textContent = '';
+          trA.style.display = 'none';
+        }
+
+        if (info.partB && info.partB.student) {
+          stB.textContent = `👤 ${info.partB.student}${info.partB.turma ? ' (' + info.partB.turma + ')' : ''}`;
+          stB.style.display = 'block';
+          const tLabelB = Bracket9.formatTeacherLabel(info.partB);
+          trB.textContent = tLabelB ? `📚 ${tLabelB}` : '';
+          trB.style.display = tLabelB ? 'block' : 'none';
+        } else {
+          stB.textContent = '';
+          stB.style.display = 'none';
+          trB.textContent = '';
+          trB.style.display = 'none';
+        }
 
         const readyA = !!(s.schoolConfirmed && s.schoolConfirmed.a);
         const readyB = !!(s.schoolConfirmed && s.schoolConfirmed.b);
         const elRA = document.getElementById('esperaReadyA');
         const elRB = document.getElementById('esperaReadyB');
-        elRA.textContent = readyA ? '✅ Escola pronta no Tablet A' : '👆 Aguardando clique no Tablet A...';
+        elRA.textContent = readyA ? '✅ Pronto no Tablet A' : '👆 Aguardando clique no Tablet A...';
         elRA.className = readyA ? 'spot-ready ok' : 'spot-ready';
-        elRB.textContent = readyB ? '✅ Escola pronta no Tablet B' : '👆 Aguardando clique no Tablet B...';
+        elRB.textContent = readyB ? '✅ Pronto no Tablet B' : '👆 Aguardando clique no Tablet B...';
         elRB.className = readyB ? 'spot-ready ok' : 'spot-ready';
       } else {
         box.style.display = 'none';
@@ -1717,12 +1792,23 @@
       if (!v) return;
 
       document.getElementById('vicMatchTag').textContent = v.isTournamentFinal
-        ? `🏆 FIM DA GRANDE FINAL — ${v.matchLabel}`
-        : `🏆 FIM DA DISPUTA — ${v.matchLabel}`;
+        ? `🏆 FIM DA GRANDE FINAL (${getCategoryLabel()}) — ${v.matchLabel}`
+        : `🏆 FIM DA DISPUTA (${getCategoryLabel()}) — ${v.matchLabel}`;
       document.getElementById('vicWinnerLabel').textContent = v.isTournamentFinal
-        ? '🏆 GRANDE CAMPEÃ DO DESAFIO'
+        ? `🏆 GRANDE CAMPEÃ DO ${getCategoryLabel().toUpperCase()}`
         : '🏆 ESCOLA VENCEDORA';
       document.getElementById('vicWinnerName').textContent = v.winnerName;
+
+      const subEl = document.getElementById('vicWinnerSub');
+      const winPart = v.winnerParticipant || null;
+      if (winPart && winPart.student) {
+        const tLabel = Bracket9.formatTeacherLabel(winPart);
+        subEl.textContent = `🎉 ${winPart.student}${winPart.turma ? ' (' + winPart.turma + ')' : ''}${tLabel ? ' · ' + tLabel : ''}`;
+        subEl.style.display = 'block';
+      } else {
+        subEl.textContent = '';
+        subEl.style.display = 'none';
+      }
 
       const elA = document.getElementById('vicTeamA');
       const elB = document.getElementById('vicTeamB');
@@ -1852,8 +1938,14 @@
         grid.style.display = 'none';
       }
 
-      document.getElementById('tcTeamA').textContent = info ? info.teamA : 'Mesa A';
-      document.getElementById('tcTeamB').textContent = info ? info.teamB : 'Mesa B';
+      const labelA = info
+        ? (info.partA && info.partA.callName ? `${info.teamA} · ${info.partA.callName}` : info.teamA)
+        : 'Mesa A';
+      const labelB = info
+        ? (info.partB && info.partB.callName ? `${info.teamB} · ${info.partB.callName}` : info.teamB)
+        : 'Mesa B';
+      document.getElementById('tcTeamA').textContent = labelA;
+      document.getElementById('tcTeamB').textContent = labelB;
       const ans = s.tabletAnswers || { a: null, b: null };
 
       ['a', 'b'].forEach(side => {
@@ -1940,7 +2032,7 @@
           stopCountdownOverlay();
           break;
         case 'SPEAK':
-          speakText(msg.text, msg.voiceName, msg.rate, msg.questionId, msg.autoRelease);
+          speakText(msg.text, msg.voiceName, msg.rate, msg.questionId, msg.autoRelease, msg.pillText || '');
           break;
         case 'STOP_SPEAK':
           stopSpeech();
@@ -2048,9 +2140,16 @@
       connectRemoteTelao(remoteRoomCode);
     } else {
       try {
-        const saved = localStorage.getItem(Bracket9.STORAGE_KEY);
+        const activeCat = localStorage.getItem(Bracket9.ACTIVE_CATEGORY_KEY) === '5ano' ? '5ano' : '4ano';
+        const saved = localStorage.getItem(Bracket9.storageKeyFor(activeCat)) || localStorage.getItem(Bracket9.STORAGE_KEY);
         if (saved) {
-          currentState = { ...currentState, ...JSON.parse(saved) };
+          const parsed = JSON.parse(saved);
+          currentState = {
+            ...currentState,
+            category: activeCat,
+            participants: Bracket9.defaultParticipants(activeCat),
+            ...parsed
+          };
           lastRenderedViewKey = getVisualScreenKey(currentState);
           renderAllNow();
         }

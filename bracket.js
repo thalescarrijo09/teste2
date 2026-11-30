@@ -1,4 +1,4 @@
-// Lógica compartilhada: Dupla Eliminação (9 equipes) + Utilitários
+// Lógica compartilhada: Dupla Eliminação (9 equipes) + Participantes (4º e 5º Ano) + Utilitários
 window.Bracket9 = (function () {
   const SEEDS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
 
@@ -13,6 +13,181 @@ window.Bracket9 = (function () {
     'Sto Antônio',
     'Tonico Corredeira'
   ];
+
+  const CATEGORIES = {
+    '4ano': { id: '4ano', label: '4º Ano', speechLabel: 'quarto ano' },
+    '5ano': { id: '5ano', label: '5º Ano', speechLabel: 'quinto ano' }
+  };
+
+  // Representantes e professores por escola (Chaves A até I)
+  const DEFAULT_PARTICIPANTS = {
+    '4ano': {
+      A: {
+        fullSchool: 'Escola Municipal Dom Bosco',
+        student: 'Jhon Lucca Rodrigues Santana',
+        callName: 'Jhon Lucca',
+        studentGender: 'M',
+        turma: '4º B',
+        teacher: 'Érika Marques',
+        teacherGender: 'F'
+      },
+      B: {
+        fullSchool: 'Escola Municipal Elias Carrijo',
+        student: 'João Pedro Carrijo Ferreira',
+        callName: 'João Pedro',
+        studentGender: 'M',
+        turma: '4º C',
+        teacher: 'Romilda',
+        teacherGender: 'F'
+      },
+      C: {
+        fullSchool: 'Escola Municipal Professor Juarez Távora de Carvalho',
+        student: 'Samuel Jordão dos Santos',
+        callName: 'Samuel Jordão',
+        studentGender: 'M',
+        turma: '4º C',
+        teacher: 'Edna Paula',
+        teacherGender: 'F'
+      },
+      D: {
+        fullSchool: 'Escola Municipal Maria Eduarda Condinho Filgueiras',
+        student: 'Luiz Miguel Oliveira Moraes',
+        callName: 'Luiz Miguel',
+        studentGender: 'M',
+        turma: '4º C',
+        teacher: 'Daiana',
+        teacherGender: 'F'
+      },
+      E: {
+        fullSchool: 'Escola Municipal Otalécio Alves Irineu',
+        student: 'Luisa Sousa Santos',
+        callName: 'Luisa',
+        studentGender: 'F',
+        turma: '4º B',
+        teacher: 'Adriana',
+        teacherGender: 'F'
+      },
+      F: {
+        fullSchool: 'Escola Municipal Maria Aparecida de Almeida Paniago',
+        student: 'Nicolas Oliveira Primo',
+        callName: 'Nicolas',
+        studentGender: 'M',
+        turma: '4º F',
+        teacher: 'Nilma Dayse',
+        teacherGender: 'F'
+      },
+      G: {
+        fullSchool: 'Escola Municipal Professor Salviano Neves Amorim',
+        student: 'Laís Lima Alves',
+        callName: 'Laís',
+        studentGender: 'F',
+        turma: '4º B',
+        teacher: 'Géssika',
+        teacherGender: 'F'
+      },
+      H: {
+        fullSchool: 'Escola Municipal Santo Antônio',
+        student: 'Yasmin Ribeiro de Jesus Assis',
+        callName: 'Yasmin',
+        studentGender: 'F',
+        turma: '4º B',
+        teacher: 'Íris',
+        teacherGender: 'F'
+      },
+      I: {
+        fullSchool: 'Escola Municipal Tonico Corredeira',
+        student: 'João Guilherme Rodrigues de Paula',
+        callName: 'João Guilherme',
+        studentGender: 'M',
+        turma: '4º B',
+        teacher: 'Maria Aparecida',
+        teacherGender: 'F'
+      }
+    },
+    '5ano': {
+      A: {
+        fullSchool: 'Escola Municipal Dom Bosco',
+        student: 'Maria Eduarda dos Santos Oliveira',
+        callName: 'Maria Eduarda',
+        studentGender: 'F',
+        turma: '5º A',
+        teacher: 'Marjorie',
+        teacherGender: 'F'
+      },
+      B: {
+        fullSchool: 'Escola Municipal Elias Carrijo',
+        student: 'Admilson Wberguison Peixoto do Nascimento',
+        callName: 'Admilson',
+        studentGender: 'M',
+        turma: '5º C',
+        teacher: 'Valdimar',
+        teacherGender: 'M'
+      },
+      C: {
+        fullSchool: 'Escola Municipal Professor Juarez Távora de Carvalho',
+        student: 'Fábio Breno Barbosa Almeida',
+        callName: 'Fábio Breno',
+        studentGender: 'M',
+        turma: '5º A',
+        teacher: 'Luana',
+        teacherGender: 'F'
+      },
+      D: {
+        fullSchool: 'Escola Municipal Maria Eduarda Condinho Filgueiras',
+        student: 'Pedro Wilhian Silva Souza',
+        callName: 'Pedro Wilhian',
+        studentGender: 'M',
+        turma: '5º F',
+        teacher: 'Clebey',
+        teacherGender: 'M'
+      },
+      E: {
+        fullSchool: 'Escola Municipal Otalécio Alves Irineu',
+        student: 'Manoela Sousa Paiva',
+        callName: 'Manoela',
+        studentGender: 'F',
+        turma: '5º E',
+        teacher: 'Sidelmar',
+        teacherGender: 'M'
+      },
+      F: {
+        fullSchool: 'Escola Municipal Maria Aparecida de Almeida Paniago',
+        student: 'João Guilherme Lopes Oliveira',
+        callName: 'João Guilherme',
+        studentGender: 'M',
+        turma: '5º F',
+        teacher: 'Adilton Nazário',
+        teacherGender: 'M'
+      },
+      G: {
+        fullSchool: 'Escola Municipal Professor Salviano Neves Amorim',
+        student: 'Davi Miguel Souza',
+        callName: 'Davi Miguel',
+        studentGender: 'M',
+        turma: '5º D',
+        teacher: 'Rodrigo',
+        teacherGender: 'M'
+      },
+      H: {
+        fullSchool: 'Escola Municipal Santo Antônio',
+        student: 'João Pedro Lima da Silva',
+        callName: 'João Pedro',
+        studentGender: 'M',
+        turma: '5º A',
+        teacher: 'Frederico',
+        teacherGender: 'M'
+      },
+      I: {
+        fullSchool: 'Escola Municipal Tonico Corredeira',
+        student: 'Anny Sophie Barros Assis',
+        callName: 'Anny Sophie',
+        studentGender: 'F',
+        turma: '5º B',
+        teacher: 'Pricila',
+        teacherGender: 'F'
+      }
+    }
+  };
 
   // Mapa exato para 9 equipes (Chave dos Vencedores e Repescagem)
   const MAP = {
@@ -64,6 +239,59 @@ window.Bracket9 = (function () {
       t[s] = DEFAULT_SCHOOLS[i] || `Equipe ${i + 1}`;
     });
     return t;
+  }
+
+  function defaultParticipants(category) {
+    const cat = category === '5ano' ? '5ano' : '4ano';
+    const src = DEFAULT_PARTICIPANTS[cat];
+    const out = {};
+    SEEDS.forEach(s => {
+      out[s] = { ...(src[s] || {}) };
+    });
+    return out;
+  }
+
+  function storageKeyFor(category) {
+    const cat = category === '5ano' ? '5ano' : '4ano';
+    return `campeonato_quiz_9eq_state_${cat}_v3`;
+  }
+
+  function formatSchoolForSpeech(name) {
+    if (!name) return '';
+    return String(name)
+      .replace(/\bD\.\s*Bosco\b/gi, 'Dom Bosco')
+      .replace(/\bMª\.?\s*Eduarda\b/gi, 'Maria Eduarda')
+      .replace(/\bSto\.?\s*Antônio\b/gi, 'Santo Antônio')
+      .trim();
+  }
+
+  function formatTeacherLabel(part) {
+    if (!part || !part.teacher) return '';
+    const prefix = part.teacherGender === 'M' ? 'Prof.' : 'Prof.ª';
+    return `${prefix} ${part.teacher}`;
+  }
+
+  function buildStudentSpeechPhrase(schoolName, part) {
+    const spokenSchool = formatSchoolForSpeech(schoolName);
+    if (!part || !part.student) {
+      return `a escola ${spokenSchool}`;
+    }
+    const art = part.studentGender === 'F' ? 'a' : 'o';
+    const role = part.studentGender === 'F' ? 'aluna' : 'aluno';
+    const name = (part.callName && part.callName.trim()) ? part.callName.trim() : part.student.trim();
+    const profPart = part.teacher
+      ? `, ${role} ${part.teacherGender === 'M' ? 'do professor' : 'da professora'} ${part.teacher}`
+      : '';
+    const schoolPart = spokenSchool ? `, da escola ${spokenSchool}` : '';
+    return `${art} ${name}${profPart}${schoolPart}`;
+  }
+
+  function buildMatchCallSpeech(matchLabel, category, teamA, partA, teamB, partB) {
+    const catInfo = CATEGORIES[category === '5ano' ? '5ano' : '4ano'];
+    const spokenMatch = String(matchLabel || '').replace(/Repesc\./gi, 'da Repescagem');
+    const phraseA = buildStudentSpeechPhrase(teamA, partA);
+    const phraseB = buildStudentSpeechPhrase(teamB, partB);
+    return `Atenção! Próxima disputa do ${catInfo.speechLabel}, ${spokenMatch}! Agora quem vem para a disputa é ${phraseA}, contra ${phraseB}! Venham para as mesas, crianças! Boa sorte!`;
   }
 
   function escapeHTML(str) {
@@ -205,9 +433,17 @@ window.Bracket9 = (function () {
   return {
     CHANNEL_NAME: 'campeonato_quiz_9eq_v1',
     STORAGE_KEY: 'campeonato_quiz_9eq_state_v2',
+    ACTIVE_CATEGORY_KEY: 'campeonato_quiz_9eq_active_cat_v1',
     SEEDS,
+    CATEGORIES,
     MAP,
     defaultTeams,
+    defaultParticipants,
+    storageKeyFor,
+    formatSchoolForSpeech,
+    formatTeacherLabel,
+    buildStudentSpeechPhrase,
+    buildMatchCallSpeech,
     escapeHTML,
     allMatches,
     matchById,
