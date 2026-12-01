@@ -1576,6 +1576,7 @@
     // === APRESENTADORA ANIMADA EM VÍDEO TRANSPARENTE + DESTAQUE TABLET 1 / 2 ===
     const PresenterAnim = (function () {
       let phaseTimer = null;
+      let pauseSilenceTimer = null;
       let hideTimer = null;
       let active = false;
       let phase = 'intro';
@@ -1586,6 +1587,7 @@
       let idxTab2 = -1;
       let idxEnd = -1;
       let totalLen = 1;
+      let currentRate = 1.0;
 
       function setSpotlight(which) {
         const boxA = document.getElementById('spotBoxA');
@@ -1620,6 +1622,17 @@
         }
       }
 
+      function resumeVideo() {
+        const video = document.getElementById('presenterVideo');
+        if (!video) return;
+        video.muted = true;
+        video.playbackRate = Math.max(0.75, Math.min(1.4, currentRate));
+        if (video.paused) {
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      }
+
       function start(speechMode, text, rate) {
         stop(true);
         const stage = document.getElementById('presenterStage');
@@ -1631,8 +1644,9 @@
         phase = '';
         gotBoundary = false;
         startedAt = Date.now();
+        currentRate = Number(rate) || 1.0;
         totalLen = Math.max(1, String(text || '').length);
-        estimatedMs = (totalLen / (14.5 * (Number(rate) || 1.0))) * 1000;
+        estimatedMs = (totalLen / (14.5 * currentRate)) * 1000;
 
         idxTab1 = text.indexOf('Tablet 1');
         idxTab2 = text.indexOf('Tablet 2');
@@ -1643,9 +1657,8 @@
 
         if (video) {
           video.muted = true;
-          try { video.currentTime = 0; } catch (e) {}
-          const p = video.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
+          try { video.currentTime = 0.25; } catch (e) {}
+          resumeVideo();
         }
 
         // Fallback por tempo estimado para destacar os cards caso a voz não dispare onboundary
@@ -1660,18 +1673,32 @@
         if (!active) return;
         gotBoundary = true;
         updatePhaseFromChar(charIndex);
+        resumeVideo();
+
+        if (pauseSilenceTimer) clearTimeout(pauseSilenceTimer);
+        pauseSilenceTimer = setTimeout(() => {
+          if (!active) return;
+          const video = document.getElementById('presenterVideo');
+          if (video && !video.paused) {
+            try { video.pause(); } catch (e) {}
+          }
+        }, 320);
       }
 
       function stop(immediate) {
         active = false;
         if (phaseTimer) { clearInterval(phaseTimer); phaseTimer = null; }
+        if (pauseSilenceTimer) { clearTimeout(pauseSilenceTimer); pauseSilenceTimer = null; }
         if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
         setSpotlight('none');
 
         const stage = document.getElementById('presenterStage');
         const video = document.getElementById('presenterVideo');
         if (video) {
-          try { video.pause(); } catch (e) {}
+          try {
+            video.pause();
+            video.currentTime = 0;
+          } catch (e) {}
         }
         if (!stage) return;
         stage.classList.remove('talking');
@@ -1681,7 +1708,7 @@
         } else {
           hideTimer = setTimeout(() => {
             stage.classList.remove('visible', 'mode-opening');
-          }, 420);
+          }, 450);
         }
       }
 
@@ -1696,7 +1723,7 @@
       if (!timerInterval) setAudioPill('', '');
     }
 
-    function speakText(text, voiceName, rate = 1.0, questionId = null, autoRelease = false, pillText = '', speechMode = 'question', showPresenter = false) {
+    function speakText(text, voiceName, rate = 1.0, questionId = null, autoRelease = false, pillText = '', speechMode = 'question', showPresenter = false, pitch = 1.25) {
       activeSpeechToken++;
       const myToken = activeSpeechToken;
       window.speechSynthesis.cancel();
@@ -1709,12 +1736,13 @@
       window._activeUtterance = utter;
       utter.lang = 'pt-BR';
       utter.rate = Number(rate) || 1.0;
+      utter.pitch = Math.max(0.5, Math.min(2.0, Number(pitch) || 1.0));
 
       const voices = getPtBrVoices();
       let chosen = null;
       if (voiceName) chosen = voices.find(v => v.name === voiceName);
       if (!chosen) {
-        chosen = voices.find(v => /Francisca|Antonio|Thalita|Google português/i.test(v.name)) ||
+        chosen = voices.find(v => /Thalita|Francisca|Antonio|Google português/i.test(v.name)) ||
                  voices.find(v => /pt-BR/i.test(v.lang)) ||
                  voices[0];
       }
@@ -2251,7 +2279,8 @@
             msg.autoRelease,
             msg.pillText || '',
             msg.speechMode || 'question',
-            !!msg.showPresenter
+            !!msg.showPresenter,
+            msg.pitch !== undefined ? msg.pitch : 1.25
           );
           break;
         case 'STOP_SPEAK':
