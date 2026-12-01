@@ -1106,15 +1106,15 @@
 
     #presenterStage {
       position: fixed;
-      left: 14px;
+      left: 16px;
       bottom: 0;
       z-index: 6500;
       pointer-events: none;
       display: flex;
       align-items: flex-end;
-      transform: translateY(118%) scale(0.92);
+      transform: translateY(115%) scale(0.92);
       opacity: 0;
-      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
     }
     #presenterStage.visible {
       transform: translateY(0) scale(1);
@@ -1122,114 +1122,41 @@
     }
     .presenter-wrap {
       position: relative;
-      height: clamp(235px, 38vh, 365px);
-      aspect-ratio: 694 / 900;
+      height: clamp(245px, 40vh, 385px);
+      aspect-ratio: 560 / 700;
       flex-shrink: 0;
       transform-origin: bottom center;
       filter: drop-shadow(0 12px 24px rgba(11, 27, 59, 0.65));
       transition: height 0.35s ease;
     }
     #presenterStage.mode-opening .presenter-wrap {
-      height: clamp(285px, 46vh, 445px);
-    }
-    #presenterStage.talking .presenter-wrap {
-      animation: presenterTalkBob 1.35s ease-in-out infinite;
-    }
-    @keyframes presenterTalkBob {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      35% { transform: translateY(-5px) rotate(0.9deg); }
-      70% { transform: translateY(-2px) rotate(-0.7deg); }
+      height: clamp(295px, 48vh, 465px);
     }
     .presenter-glow {
       position: absolute;
       inset: 14% 4% 0 4%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(247, 201, 72, 0.42) 0%, rgba(91, 178, 230, 0.16) 48%, transparent 74%);
+      background: radial-gradient(circle, rgba(247, 201, 72, 0.38) 0%, rgba(91, 178, 230, 0.14) 48%, transparent 74%);
       filter: blur(14px);
-      opacity: 0.55;
+      opacity: 0.5;
       z-index: 0;
     }
     #presenterStage.talking .presenter-glow {
-      animation: glowPulse 1.1s ease-in-out infinite alternate;
+      animation: glowPulse 1.2s ease-in-out infinite alternate;
     }
     @keyframes glowPulse {
-      from { transform: scale(0.96); opacity: 0.45; }
-      to { transform: scale(1.08); opacity: 0.85; }
+      from { transform: scale(0.96); opacity: 0.42; }
+      to { transform: scale(1.07); opacity: 0.8; }
     }
-    .presenter-frame {
+    .presenter-video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       object-position: bottom center;
-      opacity: 0;
       z-index: 1;
       user-select: none;
-    }
-    .presenter-frame.active { opacity: 1; }
-
-    .presenter-bubble {
-      position: relative;
-      margin-left: -26px;
-      margin-bottom: 22px;
-      max-width: min(560px, 54vw);
-      background: linear-gradient(135deg, rgba(18, 43, 89, 0.96) 0%, rgba(11, 27, 59, 0.97) 100%);
-      border: 4px solid var(--gold);
-      border-radius: 22px 22px 22px 6px;
-      padding: 12px 20px;
-      box-shadow: 0 8px 0 var(--navy-deep), 0 14px 32px rgba(0, 0, 0, 0.48);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 2;
-    }
-    .presenter-bubble-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .presenter-badge {
-      background: linear-gradient(180deg, #E23447, var(--crimson));
-      color: #fff;
-      border: 2px solid var(--gold);
-      padding: 2px 12px;
-      border-radius: 999px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.84rem;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-    .p-waves {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      height: 18px;
-    }
-    .p-wave-bar {
-      width: 4px;
-      height: 5px;
-      border-radius: 99px;
-      background: var(--gold);
-      transition: height 0.1s ease;
-    }
-    #presenterStage.talking .p-wave-bar {
-      animation: waveBounce 0.55s ease-in-out infinite alternate;
-    }
-    #presenterStage.talking .p-wave-bar:nth-child(2) { animation-delay: 0.12s; }
-    #presenterStage.talking .p-wave-bar:nth-child(3) { animation-delay: 0.24s; }
-    #presenterStage.talking .p-wave-bar:nth-child(4) { animation-delay: 0.08s; }
-    #presenterStage.talking .p-wave-bar:nth-child(5) { animation-delay: 0.19s; }
-    @keyframes waveBounce {
-      from { height: 4px; opacity: 0.65; }
-      to { height: 18px; opacity: 1; }
-    }
-    .presenter-caption {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.02rem, 1.7vw, 1.38rem);
-      color: var(--cream);
-      line-height: 1.25;
-      text-shadow: 0 2px 0 var(--navy-deep);
     }
 
     @keyframes pulse {
@@ -1424,27 +1351,13 @@
     </section>
   </main>
 
-  <!-- PALCO DA APRESENTADORA ANIMADA (ABERTURA E CHAMADA DAS ESCOLAS) -->
+  <!-- PALCO DA APRESENTADORA ANIMADA (VÍDEO TRANSPARENTE SEM ÁUDIO) -->
   <div id="presenterStage" aria-hidden="true">
     <div class="presenter-wrap">
       <div class="presenter-glow"></div>
-      <img src="apresentadora-fechada.png" alt="" class="presenter-frame active" id="pFrameFechada">
-      <img src="apresentadora-meia.png" alt="" class="presenter-frame" id="pFrameMeia">
-      <img src="apresentadora-aberta.png" alt="" class="presenter-frame" id="pFrameAberta">
-      <img src="apresentadora-animada.png" alt="" class="presenter-frame" id="pFrameAnimada">
-    </div>
-    <div class="presenter-bubble">
-      <div class="presenter-bubble-head">
-        <span class="presenter-badge" id="presenterBadge">🎙️ APRESENTAÇÃO</span>
-        <span class="p-waves">
-          <span class="p-wave-bar"></span>
-          <span class="p-wave-bar"></span>
-          <span class="p-wave-bar"></span>
-          <span class="p-wave-bar"></span>
-          <span class="p-wave-bar"></span>
-        </span>
-      </div>
-      <div class="presenter-caption" id="presenterCaption">Sejam bem-vindos ao Desafio da Tabuada!</div>
+      <video id="presenterVideo" class="presenter-video" muted loop playsinline preload="auto" poster="apresentadora-fechada.png">
+        <source src="apresentadora-falando.webm" type="video/webm">
+      </video>
     </div>
   </div>
 
@@ -1660,14 +1573,12 @@
     }
     window.speechSynthesis.onvoiceschanged = sendVoicesToOperator;
 
-    // === APRESENTADORA ANIMADA (LIP-SYNC + DESTAQUE TABLET 1 / 2) ===
+    // === APRESENTADORA ANIMADA EM VÍDEO TRANSPARENTE + DESTAQUE TABLET 1 / 2 ===
     const PresenterAnim = (function () {
-      let lipTimer = null;
+      let phaseTimer = null;
       let hideTimer = null;
       let active = false;
       let phase = 'intro';
-      let mode = 'callout';
-      let step = 0;
       let startedAt = 0;
       let estimatedMs = 9000;
       let gotBoundary = false;
@@ -1675,24 +1586,6 @@
       let idxTab2 = -1;
       let idxEnd = -1;
       let totalLen = 1;
-      let captions = {};
-
-      const LIP_SEQ = ['meia', 'aberta', 'meia', 'fechada', 'aberta', 'meia', 'aberta', 'meia'];
-      const ANIMADA_SEQ = ['animada', 'meia', 'animada', 'animada', 'meia', 'animada'];
-
-      function setFrame(name) {
-        const map = {
-          fechada: 'pFrameFechada',
-          meia: 'pFrameMeia',
-          aberta: 'pFrameAberta',
-          animada: 'pFrameAnimada'
-        };
-        const targetId = map[name] || 'pFrameFechada';
-        Object.values(map).forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.classList.toggle('active', id === targetId);
-        });
-      }
 
       function setSpotlight(which) {
         const boxA = document.getElementById('spotBoxA');
@@ -1704,37 +1597,15 @@
       function applyPhase(nextPhase) {
         if (phase === nextPhase) return;
         phase = nextPhase;
-        const capEl = document.getElementById('presenterCaption');
-        if (capEl && captions[phase]) capEl.textContent = captions[phase];
-
         if (phase === 'tab1') {
           setSpotlight('a');
         } else if (phase === 'tab2') {
           setSpotlight('b');
         } else if (phase === 'outro') {
           setSpotlight('both');
-          setFrame('animada');
         } else {
           setSpotlight('none');
         }
-      }
-
-      function tick() {
-        if (!active) return;
-
-        // Fallback por tempo estimado caso a voz não dispare eventos onboundary
-        if (!gotBoundary && totalLen > 0) {
-          const ratio = Math.min(1, (Date.now() - startedAt) / Math.max(2500, estimatedMs));
-          const approxChar = Math.floor(ratio * totalLen);
-          updatePhaseFromChar(approxChar);
-        }
-
-        if (phase === 'outro' || (mode === 'opening' && phase === 'intro')) {
-          setFrame(ANIMADA_SEQ[step % ANIMADA_SEQ.length]);
-        } else {
-          setFrame(LIP_SEQ[step % LIP_SEQ.length]);
-        }
-        step++;
       }
 
       function updatePhaseFromChar(charIndex) {
@@ -1752,12 +1623,12 @@
       function start(speechMode, text, rate) {
         stop(true);
         const stage = document.getElementById('presenterStage');
+        const video = document.getElementById('presenterVideo');
         if (!stage) return;
 
         active = true;
-        mode = speechMode === 'opening' ? 'opening' : 'callout';
+        const mode = speechMode === 'opening' ? 'opening' : 'callout';
         phase = '';
-        step = 0;
         gotBoundary = false;
         startedAt = Date.now();
         totalLen = Math.max(1, String(text || '').length);
@@ -1767,61 +1638,50 @@
         idxTab2 = text.indexOf('Tablet 2');
         idxEnd = text.indexOf('Podem vir');
 
-        const info = getActiveMatchTeams();
-        const catLabel = getCategoryLabel();
-        const nameA = info ? (info.partA && info.partA.callName ? `${info.partA.callName} (${info.teamA})` : info.teamA) : 'Tablet 1';
-        const nameB = info ? (info.partB && info.partB.callName ? `${info.partB.callName} (${info.teamB})` : info.teamB) : 'Tablet 2';
-
-        captions = {
-          intro: mode === 'opening'
-            ? `🎉 Sejam bem-vindos ao Desafio da Tabuada — ${catLabel}!`
-            : `📣 Próxima disputa (${catLabel}) — ${info ? info.label : ''}!`,
-          tab1: `📱 Tablet 1: ${nameA}`,
-          tab2: `📱 Tablet 2: ${nameB}`,
-          outro: '🚀 Podem vir para as mesas! Boa sorte!'
-        };
-
-        const badgeEl = document.getElementById('presenterBadge');
-        if (badgeEl) {
-          badgeEl.textContent = mode === 'opening' ? '🎙️ ABERTURA AO VIVO' : '📣 CHAMADA DAS MESAS';
-        }
-
         stage.className = 'visible talking' + (mode === 'opening' ? ' mode-opening' : '');
         applyPhase('intro');
-        setFrame(mode === 'opening' ? 'animada' : 'meia');
 
-        lipTimer = setInterval(tick, 115);
+        if (video) {
+          video.muted = true;
+          try { video.currentTime = 0; } catch (e) {}
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+
+        // Fallback por tempo estimado para destacar os cards caso a voz não dispare onboundary
+        phaseTimer = setInterval(() => {
+          if (!active || gotBoundary) return;
+          const ratio = Math.min(1, (Date.now() - startedAt) / Math.max(2500, estimatedMs));
+          updatePhaseFromChar(Math.floor(ratio * totalLen));
+        }, 160);
       }
 
       function onWordBoundary(charIndex) {
         if (!active) return;
         gotBoundary = true;
         updatePhaseFromChar(charIndex);
-        if (phase === 'outro' || (mode === 'opening' && phase === 'intro')) {
-          setFrame(step % 3 === 0 ? 'meia' : 'animada');
-        } else {
-          setFrame(step % 2 === 0 ? 'aberta' : 'meia');
-        }
-        step++;
       }
 
       function stop(immediate) {
         active = false;
-        if (lipTimer) { clearInterval(lipTimer); lipTimer = null; }
+        if (phaseTimer) { clearInterval(phaseTimer); phaseTimer = null; }
         if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
         setSpotlight('none');
 
         const stage = document.getElementById('presenterStage');
+        const video = document.getElementById('presenterVideo');
+        if (video) {
+          try { video.pause(); } catch (e) {}
+        }
         if (!stage) return;
         stage.classList.remove('talking');
-        setFrame('fechada');
 
         if (immediate) {
           stage.classList.remove('visible', 'mode-opening');
         } else {
           hideTimer = setTimeout(() => {
             stage.classList.remove('visible', 'mode-opening');
-          }, 680);
+          }, 420);
         }
       }
 
