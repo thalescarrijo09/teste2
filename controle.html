@@ -680,10 +680,10 @@
         <div class="duel-grid">
           <div class="duel-team-card">
             <div class="duel-team-info">
-              <div class="duel-mesa-label label-a">📱 Tablet A</div>
+              <div class="duel-mesa-label label-a">📱 Tablet 1</div>
               <div class="duel-school-name" id="bannerSchoolA">Escola A</div>
               <div class="duel-student-line" id="bannerStudentA"></div>
-              <div class="duel-sub-status" id="bannerReadyA">⏳ Aguardando escola clicar no tablet</div>
+              <div class="duel-sub-status" id="bannerReadyA">⏳ Aguardando escola clicar no Tablet 1</div>
             </div>
             <div class="duel-score-box">
               <button onclick="changePoints('a', -1)">-</button>
@@ -696,10 +696,10 @@
 
           <div class="duel-team-card">
             <div class="duel-team-info">
-              <div class="duel-mesa-label label-b">📱 Tablet B</div>
+              <div class="duel-mesa-label label-b">📱 Tablet 2</div>
               <div class="duel-school-name" id="bannerSchoolB">Escola B</div>
               <div class="duel-student-line" id="bannerStudentB"></div>
-              <div class="duel-sub-status" id="bannerReadyB">⏳ Aguardando escola clicar no tablet</div>
+              <div class="duel-sub-status" id="bannerReadyB">⏳ Aguardando escola clicar no Tablet 2</div>
             </div>
             <div class="duel-score-box">
               <button onclick="changePoints('b', -1)">-</button>
@@ -815,23 +815,23 @@
 
             <div class="tablet-conn-row">
               <div>
-                <strong>Tablet A (<span id="connTeamA">A</span>):</strong>
+                <strong>Tablet 1 (<span id="connTeamA">1</span>):</strong>
                 <span id="connStatusA" class="conn-dot off">⚪ Aguardando...</span>
               </div>
               <div class="row-actions">
-                <button class="btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="copyTabletLink('a')">📋 Link A</button>
-                <button class="btn-slate" style="padding:5px 8px; font-size:0.78rem;" onclick="openTabletPreview('a')" title="Abrir Tablet A em nova aba">↗</button>
+                <button class="btn-primary" style="padding:5px 10px; font-size:0.78rem;" onclick="copyTabletLink('a')">📋 Link 1</button>
+                <button class="btn-slate" style="padding:5px 8px; font-size:0.78rem;" onclick="openTabletPreview('a')" title="Abrir Tablet 1 em nova aba">↗</button>
               </div>
             </div>
 
             <div class="tablet-conn-row">
               <div>
-                <strong>Tablet B (<span id="connTeamB">B</span>):</strong>
+                <strong>Tablet 2 (<span id="connTeamB">2</span>):</strong>
                 <span id="connStatusB" class="conn-dot off">⚪ Aguardando...</span>
               </div>
               <div class="row-actions">
-                <button class="btn-orange" style="padding:5px 10px; font-size:0.78rem;" onclick="copyTabletLink('b')">📋 Link B</button>
-                <button class="btn-slate" style="padding:5px 8px; font-size:0.78rem;" onclick="openTabletPreview('b')" title="Abrir Tablet B em nova aba">↗</button>
+                <button class="btn-orange" style="padding:5px 10px; font-size:0.78rem;" onclick="copyTabletLink('b')">📋 Link 2</button>
+                <button class="btn-slate" style="padding:5px 8px; font-size:0.78rem;" onclick="openTabletPreview('b')" title="Abrir Tablet 2 em nova aba">↗</button>
               </div>
             </div>
 
@@ -913,7 +913,7 @@
 
   </div>
 
-  <script src="bracket.js"></script>
+  <script src="bracket.js?v=4"></script>
   <script>
     const channel = new BroadcastChannel(Bracket9.CHANNEL_NAME);
     const ROOM_STORAGE_KEY = 'campeonato_quiz_room_code_v1';
@@ -1066,7 +1066,7 @@
     let openingAutoCalledCat = null;
 
     function isOpeningMatch() {
-      return Number(state.activeMatchId) === 1 && Object.keys(state.results || {}).length === 0;
+      return Number(state.activeMatchId) === 1;
     }
 
     function switchCategory(cat) {
@@ -1440,10 +1440,10 @@
       const rB = !!(state.schoolConfirmed && state.schoolConfirmed.b);
       document.getElementById('bannerReadyA').textContent = vic
         ? (vic.winnerIdx === 0 ? '🏆 Vencedora da disputa!' : 'Disputa encerrada')
-        : (rA ? '✅ Escola pronta no Tablet A' : '👆 Aguardando escola clicar no Tablet A');
+        : (rA ? '✅ Pronto no Tablet 1' : '👆 Aguardando clique no Tablet 1');
       document.getElementById('bannerReadyB').textContent = vic
         ? (vic.winnerIdx === 1 ? '🏆 Vencedora da disputa!' : 'Disputa encerrada')
-        : (rB ? '✅ Escola pronta no Tablet B' : '👆 Aguardando escola clicar no Tablet B');
+        : (rB ? '✅ Pronto no Tablet 2' : '👆 Aguardando clique no Tablet 2');
 
       const vicBar = document.getElementById('opVictoryBar');
       const vicText = document.getElementById('opVictoryText');

@@ -292,9 +292,9 @@ window.Bracket9 = (function () {
     const phraseA = buildStudentSpeechPhrase(teamA, partA);
     const phraseB = buildStudentSpeechPhrase(teamB, partB);
     if (isOpening) {
-      return `Olá, pessoal! Sejam muito bem-vindos! Vamos começar agora o nosso Desafio da Tabuada do ${catInfo.speechLabel}, de Mineiros! No primeiro confronto, ${spokenMatch}, quem vem para a disputa é ${phraseA}, contra ${phraseB}! Venham para as mesas, crianças! Boa sorte!`;
+      return `Olá, pessoal! Sejam muito bem-vindos! Vamos começar agora o nosso Desafio da Tabuada do ${catInfo.speechLabel}, de Mineiros! No primeiro confronto, ${spokenMatch}: no Tablet 1, vem aí ${phraseA}; e no Tablet 2, ${phraseB}! Podem vir para as mesas! Boa sorte!`;
     }
-    return `Atenção! Próxima disputa do ${catInfo.speechLabel}, ${spokenMatch}! Agora quem vem para a disputa é ${phraseA}, contra ${phraseB}! Venham para as mesas, crianças! Boa sorte!`;
+    return `Atenção! Próxima disputa do ${catInfo.speechLabel}, ${spokenMatch}! No Tablet 1, vem aí ${phraseA}; e no Tablet 2, ${phraseB}! Podem vir para as mesas! Boa sorte!`;
   }
 
   function escapeHTML(str) {

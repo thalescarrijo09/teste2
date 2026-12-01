@@ -570,15 +570,15 @@
       <p style="color:var(--muted); font-size:0.95rem;">Digite o código de 4 dígitos exibido no Painel do Operador e escolha o lado desta mesa:</p>
       <input type="text" id="inputRoom" maxlength="4" inputmode="numeric" placeholder="0000">
       <div class="setup-btns">
-        <button class="btn-lado-a" onclick="joinFromSetup('a')">Mesa / Lado A</button>
-        <button class="btn-lado-b" onclick="joinFromSetup('b')">Mesa / Lado B</button>
+        <button class="btn-lado-a" onclick="joinFromSetup('a')">Mesa / Tablet 1</button>
+        <button class="btn-lado-b" onclick="joinFromSetup('b')">Mesa / Tablet 2</button>
       </div>
     </div>
   </div>
 
   <header>
     <div class="team-badge">
-      <span id="sidePill" class="side-pill side-a">LADO A</span>
+      <span id="sidePill" class="side-pill side-a">TABLET 1</span>
       <span id="teamName" class="team-name">Conectando...</span>
     </div>
     <div class="mini-scoreboard" id="miniScoreboard" style="display:none;">
@@ -713,10 +713,10 @@
     function updateSideHeader() {
       const pill = document.getElementById('sidePill');
       if (side === 'b') {
-        pill.textContent = 'LADO B';
+        pill.textContent = 'TABLET 2';
         pill.className = 'side-pill side-b';
       } else {
-        pill.textContent = 'LADO A';
+        pill.textContent = 'TABLET 1';
         pill.className = 'side-pill side-a';
       }
     }

@@ -1154,19 +1154,19 @@
         <div class="match-tag" id="esperaMatchLabel">PRÓXIMO CONFRONTO — JOGO 1</div>
         <div class="spotlight-teams">
           <div class="spot-team-box">
-            <span class="spot-mesa mesa-a">Tablet A</span>
+            <span class="spot-mesa mesa-a">Tablet 1</span>
             <span class="spot-name" id="esperaTeamA">Escola A</span>
             <span class="spot-student" id="esperaStudentA"></span>
             <span class="spot-teacher" id="esperaTeacherA"></span>
-            <span class="spot-ready" id="esperaReadyA">Aguardando entrada no tablet...</span>
+            <span class="spot-ready" id="esperaReadyA">Aguardando entrada no Tablet 1...</span>
           </div>
           <span class="spotlight-vs">VS</span>
           <div class="spot-team-box">
-            <span class="spot-mesa mesa-b">Tablet B</span>
+            <span class="spot-mesa mesa-b">Tablet 2</span>
             <span class="spot-name" id="esperaTeamB">Escola B</span>
             <span class="spot-student" id="esperaStudentB"></span>
             <span class="spot-teacher" id="esperaTeacherB"></span>
-            <span class="spot-ready" id="esperaReadyB">Aguardando entrada no tablet...</span>
+            <span class="spot-ready" id="esperaReadyB">Aguardando entrada no Tablet 2...</span>
           </div>
         </div>
       </div>
@@ -1279,7 +1279,7 @@
     </section>
   </main>
 
-  <script src="bracket.js"></script>
+  <script src="bracket.js?v=4"></script>
   <script>
     const channel = new BroadcastChannel(Bracket9.CHANNEL_NAME);
     const urlParams = new URLSearchParams(window.location.search);
@@ -1778,9 +1778,9 @@
         const readyB = !!(s.schoolConfirmed && s.schoolConfirmed.b);
         const elRA = document.getElementById('esperaReadyA');
         const elRB = document.getElementById('esperaReadyB');
-        elRA.textContent = readyA ? '✅ Pronto no Tablet A' : '👆 Aguardando clique no Tablet A...';
+        elRA.textContent = readyA ? '✅ Pronto no Tablet 1' : '👆 Aguardando clique no Tablet 1...';
         elRA.className = readyA ? 'spot-ready ok' : 'spot-ready';
-        elRB.textContent = readyB ? '✅ Pronto no Tablet B' : '👆 Aguardando clique no Tablet B...';
+        elRB.textContent = readyB ? '✅ Pronto no Tablet 2' : '👆 Aguardando clique no Tablet 2...';
         elRB.className = readyB ? 'spot-ready ok' : 'spot-ready';
       } else {
         box.style.display = 'none';
