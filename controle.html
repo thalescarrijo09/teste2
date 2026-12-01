@@ -764,9 +764,9 @@
                 <label style="font-size:0.78rem; color:var(--muted); font-weight:800;">Velocidade: <span id="rateLabel">1.0x</span></label>
                 <input type="range" id="rateSlider" min="0.75" max="1.35" step="0.05" value="1.0" style="width:100%;" oninput="document.getElementById('rateLabel').textContent = this.value + 'x'">
               </div>
-              <div style="width:125px;" title="Aumente o tom (ex.: 1.25 a 1.50) para deixar a voz mais jovem/infantil">
-                <label style="font-size:0.78rem; color:var(--muted); font-weight:800;">Tom (Infantil): <span id="pitchLabel">1.25</span></label>
-                <input type="range" id="pitchSlider" min="0.80" max="1.70" step="0.05" value="1.25" style="width:100%;" oninput="document.getElementById('pitchLabel').textContent = Number(this.value).toFixed(2)">
+              <div style="width:125px;" title="Ajuste o tom da voz (1.00 = natural da Thalita; acima de 1.15 fica mais agudo)">
+                <label style="font-size:0.78rem; color:var(--muted); font-weight:800;">Tom da Voz: <span id="pitchLabel">1.00</span></label>
+                <input type="range" id="pitchSlider" min="0.80" max="1.70" step="0.05" value="1.00" style="width:100%;" oninput="document.getElementById('pitchLabel').textContent = Number(this.value).toFixed(2)">
               </div>
               <button class="btn-slate" style="padding:8px 10px; font-size:0.78rem; align-self:flex-end;" onclick="testPresenterVoice()" title="Testar a voz e o tom escolhidos no Telão">🔊 Testar</button>
             </div>
@@ -1973,7 +1973,7 @@
 
     function getVoicePitch() {
       const el = document.getElementById('pitchSlider');
-      return el ? (parseFloat(el.value) || 1.25) : 1.25;
+      return el ? (parseFloat(el.value) || 1.0) : 1.0;
     }
 
     function testPresenterVoice() {

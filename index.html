@@ -1123,7 +1123,7 @@
     .presenter-wrap {
       position: relative;
       height: clamp(245px, 40vh, 385px);
-      aspect-ratio: 560 / 700;
+      aspect-ratio: 620 / 700;
       flex-shrink: 0;
       transform-origin: bottom center;
       filter: drop-shadow(0 12px 24px rgba(11, 27, 59, 0.65));
@@ -1355,8 +1355,8 @@
   <div id="presenterStage" aria-hidden="true">
     <div class="presenter-wrap">
       <div class="presenter-glow"></div>
-      <video id="presenterVideo" class="presenter-video" muted loop playsinline preload="auto" poster="apresentadora-fechada.png">
-        <source src="apresentadora-falando.webm" type="video/webm">
+      <video id="presenterVideo" class="presenter-video" muted loop playsinline preload="auto" poster="apresentadora-poster.png?v=2">
+        <source src="apresentadora-falando.webm?v=2" type="video/webm">
       </video>
     </div>
   </div>
@@ -1723,7 +1723,7 @@
       if (!timerInterval) setAudioPill('', '');
     }
 
-    function speakText(text, voiceName, rate = 1.0, questionId = null, autoRelease = false, pillText = '', speechMode = 'question', showPresenter = false, pitch = 1.25) {
+    function speakText(text, voiceName, rate = 1.0, questionId = null, autoRelease = false, pillText = '', speechMode = 'question', showPresenter = false, pitch = 1.0) {
       activeSpeechToken++;
       const myToken = activeSpeechToken;
       window.speechSynthesis.cancel();
@@ -2280,7 +2280,7 @@
             msg.pillText || '',
             msg.speechMode || 'question',
             !!msg.showPresenter,
-            msg.pitch !== undefined ? msg.pitch : 1.25
+            msg.pitch !== undefined ? msg.pitch : 1.0
           );
           break;
         case 'STOP_SPEAK':
