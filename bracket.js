@@ -286,11 +286,14 @@ window.Bracket9 = (function () {
     return `${art} ${name}${profPart}${schoolPart}`;
   }
 
-  function buildMatchCallSpeech(matchLabel, category, teamA, partA, teamB, partB) {
+  function buildMatchCallSpeech(matchLabel, category, teamA, partA, teamB, partB, isOpening = false) {
     const catInfo = CATEGORIES[category === '5ano' ? '5ano' : '4ano'];
     const spokenMatch = String(matchLabel || '').replace(/Repesc\./gi, 'da Repescagem');
     const phraseA = buildStudentSpeechPhrase(teamA, partA);
     const phraseB = buildStudentSpeechPhrase(teamB, partB);
+    if (isOpening) {
+      return `Olá, pessoal! Sejam muito bem-vindos! Vamos começar agora o nosso Desafio da Tabuada do ${catInfo.speechLabel}, de Mineiros! No primeiro confronto, ${spokenMatch}, quem vem para a disputa é ${phraseA}, contra ${phraseB}! Venham para as mesas, crianças! Boa sorte!`;
+    }
     return `Atenção! Próxima disputa do ${catInfo.speechLabel}, ${spokenMatch}! Agora quem vem para a disputa é ${phraseA}, contra ${phraseB}! Venham para as mesas, crianças! Boa sorte!`;
   }
 

@@ -1063,6 +1063,12 @@
       } catch (e) {}
     }
 
+    let openingAutoCalledCat = null;
+
+    function isOpeningMatch() {
+      return Number(state.activeMatchId) === 1 && Object.keys(state.results || {}).length === 0;
+    }
+
     function switchCategory(cat) {
       const target = cat === '5ano' ? '5ano' : '4ano';
       if (state.category === target) return;
@@ -1085,6 +1091,12 @@
       renderQuestionPreview();
       syncToTelao(true);
       updateCategoryButtons();
+
+      const autoCallEl = document.getElementById('chkAutoCallStudents');
+      if (autoCallEl && autoCallEl.checked && state.view === 'espera' && isOpeningMatch()) {
+        openingAutoCalledCat = state.category;
+        setTimeout(() => callCurrentMatchStudents(true), 800);
+      }
     }
 
     function syncToTelao(resetTimer = false) {
@@ -1967,16 +1979,18 @@
       });
     }
 
-    function callCurrentMatchStudents() {
+    function callCurrentMatchStudents(forceOpening) {
       const info = getActiveMatchInfo();
       if (!info) return alert('Nenhum confronto ativo para chamar.');
+      const opening = (forceOpening !== undefined) ? !!forceOpening : isOpeningMatch();
       const text = Bracket9.buildMatchCallSpeech(
         info.label,
         state.category,
         info.teamA,
         info.partA,
         info.teamB,
-        info.partB
+        info.partB,
+        opening
       );
       const voiceName = document.getElementById('voiceSelect').value;
       const rate = parseFloat(document.getElementById('rateSlider').value) || 1.0;
@@ -1987,7 +2001,7 @@
         rate,
         questionId: null,
         autoRelease: false,
-        pillText: '📣 Chamando alunos...'
+        pillText: opening ? '📣 Abertura do Desafio...' : '📣 Chamando alunos...'
       });
     }
 
@@ -2337,6 +2351,7 @@
     function resetBracketResults() {
       if (!confirm(`Apagar TODOS os resultados da chave do ${getCategoryLabel()} e voltar para o Jogo 1?`)) return;
       state.results = {};
+      openingAutoCalledCat = null;
       selectActiveMatch(1);
     }
 
@@ -2352,6 +2367,17 @@
         } else {
           syncToTelao(false);
           sendToTelao({ type: 'REQUEST_VOICES' });
+        }
+        const autoCallEl = document.getElementById('chkAutoCallStudents');
+        if (
+          autoCallEl &&
+          autoCallEl.checked &&
+          state.view === 'espera' &&
+          isOpeningMatch() &&
+          openingAutoCalledCat !== state.category
+        ) {
+          openingAutoCalledCat = state.category;
+          setTimeout(() => callCurrentMatchStudents(true), 850);
         }
       } else if (msg.type === 'SPEECH_ENDED') {
         if (
