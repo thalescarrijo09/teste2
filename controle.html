@@ -723,6 +723,9 @@
             <h2>
               <span>📚 1. Bloco de Dificuldade & Próxima Pergunta</span>
               <div style="display:flex; gap:10px; font-size:0.78rem; font-weight:700; color:var(--muted); flex-wrap:wrap;">
+                <label style="display:flex; align-items:center; gap:5px; cursor:pointer;" title="Exibir a apresentadora animada falando no Telão durante a abertura e chamada das escolas">
+                  <input type="checkbox" id="chkShowPresenter" checked> 🎭 Apresentadora
+                </label>
                 <label style="display:flex; align-items:center; gap:5px; cursor:pointer;" title="Ao clicar em Nova Disputa, chama automaticamente os alunos e professores por voz">
                   <input type="checkbox" id="chkAutoCallStudents" checked> Chamar alunos auto
                 </label>
@@ -1975,7 +1978,9 @@
         voiceName,
         rate,
         questionId: state.currentQuestion.id,
-        autoRelease
+        autoRelease,
+        speechMode: 'question',
+        showPresenter: false
       });
     }
 
@@ -1994,6 +1999,7 @@
       );
       const voiceName = document.getElementById('voiceSelect').value;
       const rate = parseFloat(document.getElementById('rateSlider').value) || 1.0;
+      const showPresenterEl = document.getElementById('chkShowPresenter');
       sendToTelao({
         type: 'SPEAK',
         text,
@@ -2001,7 +2007,9 @@
         rate,
         questionId: null,
         autoRelease: false,
-        pillText: opening ? '📣 Abertura do Desafio...' : '📣 Chamando alunos...'
+        pillText: opening ? '📣 Abertura do Desafio...' : '📣 Chamando alunos...',
+        speechMode: opening ? 'opening' : 'callout',
+        showPresenter: showPresenterEl ? showPresenterEl.checked : true
       });
     }
 
