@@ -422,10 +422,10 @@ window.Bracket9 = (function () {
   function formatForSpeech(text) {
     if (!text) return '';
     return String(text)
-      .replace(/(\d+)\s*[xX×\*]\s*(\d+)/g, '$1 vezes $2')
-      .replace(/(\d+)\s*[÷\/]\s*(\d+)/g, '$1 dividido por $2')
-      .replace(/(\d+)\s*\+\s*(\d+)/g, '$1 mais $2')
-      .replace(/(\d+)\s*[-–−]\s*(\d+)/g, '$1 menos $2')
+      .replace(/(\d)\s*[xX×\*]\s*(?=\d)/g, '$1 vezes ')
+      .replace(/(\d)\s*[÷\/]\s*(?=\d)/g, '$1 dividido por ')
+      .replace(/(\d)\s*\+\s*(?=\d)/g, '$1 mais ')
+      .replace(/(\d)\s*[-–−]\s*(?=\d)/g, '$1 menos ')
       .replace(/=/g, ' igual a ')
       .replace(/²/g, ' ao quadrado')
       .replace(/³/g, ' ao cubo')

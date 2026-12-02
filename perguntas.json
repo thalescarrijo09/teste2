@@ -2,461 +2,1492 @@
   "blocos": [
     {
       "id": "bloco1_tabuada",
-      "nome": "Bloco 1 — Tabuada (Fácil)",
+      "nome": "Bloco 1 — Fácil (Tabuada e Cálculo Rápido)",
       "cor": "#22c55e",
       "perguntas": [
         {
           "id": "t1",
           "pergunta": "Um agricultor plantou 8 fileiras de 12 mudas de milho. Quantas mudas ele plantou ao todo?",
-          "alternativas": ["94", "96", "98", "100"],
+          "alternativas": [
+            "94",
+            "96",
+            "98",
+            "100"
+          ],
           "correta": 1
         },
         {
           "id": "t2",
           "pergunta": "A biblioteca tem 5 caixas com 7 livros novos cada. Quantos livros novos há ao todo?",
-          "alternativas": ["35", "40", "45", "50"],
+          "alternativas": [
+            "35",
+            "40",
+            "45",
+            "50"
+          ],
           "correta": 0
         },
         {
           "id": "t3",
           "pergunta": "Um caminhão leva 7 caixas com 8 garrafas cada. Quantas garrafas ele transporta?",
-          "alternativas": ["35", "42", "56", "49"],
+          "alternativas": [
+            "35",
+            "42",
+            "56",
+            "49"
+          ],
           "correta": 2
         },
         {
           "id": "t4",
           "pergunta": "Em uma loja, 9 prateleiras contêm 10 produtos cada. Quantos produtos há nas prateleiras?",
-          "alternativas": ["63", "72", "81", "90"],
+          "alternativas": [
+            "63",
+            "72",
+            "81",
+            "90"
+          ],
           "correta": 3
         },
         {
           "id": "t5",
           "pergunta": "Quatro alunos leram 8 livros cada. Quantos livros foram lidos no total?",
-          "alternativas": ["20", "32", "24", "28"],
+          "alternativas": [
+            "20",
+            "32",
+            "24",
+            "28"
+          ],
           "correta": 1
         },
         {
           "id": "t6",
           "pergunta": "Em um teatro, há 8 fileiras com 9 cadeiras em cada. Quantas cadeiras existem no total?",
-          "alternativas": ["72", "48", "56", "64"],
+          "alternativas": [
+            "72",
+            "48",
+            "56",
+            "64"
+          ],
           "correta": 0
         },
         {
           "id": "t7",
           "pergunta": "Uma fábrica produz 5 brinquedos por minuto. Quantos brinquedos são feitos em 8 minutos?",
-          "alternativas": ["10", "20", "40", "30"],
+          "alternativas": [
+            "10",
+            "20",
+            "40",
+            "30"
+          ],
           "correta": 2
         },
         {
           "id": "t8",
           "pergunta": "Um avião transporta 10 caixas de suprimentos, cada uma pesando 25 kg. Qual é o peso total?",
-          "alternativas": ["240 kg", "260 kg", "270 kg", "250 kg"],
+          "alternativas": [
+            "240 kg",
+            "260 kg",
+            "270 kg",
+            "250 kg"
+          ],
           "correta": 3
         },
         {
           "id": "t9",
           "pergunta": "Um hotel tem 20 quartos com 2 camas cada. Quantas camas há no total?",
-          "alternativas": ["39", "40", "41", "42"],
+          "alternativas": [
+            "39",
+            "40",
+            "41",
+            "42"
+          ],
           "correta": 1
         },
         {
           "id": "t10",
           "pergunta": "Uma padaria vende 6 pães por minuto. Em 5 minutos, quantos pães são vendidos?",
-          "alternativas": ["30", "60", "50", "40"],
+          "alternativas": [
+            "30",
+            "60",
+            "50",
+            "40"
+          ],
           "correta": 0
         },
         {
           "id": "t11",
           "pergunta": "Uma fábrica embala 5 caixas por minuto. Quantas caixas serão embaladas em 5 minutos?",
-          "alternativas": ["15", "20", "25", "30"],
+          "alternativas": [
+            "15",
+            "20",
+            "25",
+            "30"
+          ],
           "correta": 2
         },
         {
           "id": "t12",
           "pergunta": "Um estacionamento tem 10 fileiras de 5 vagas cada. Quantas vagas existem no total?",
-          "alternativas": ["30", "20", "70", "50"],
+          "alternativas": [
+            "30",
+            "20",
+            "70",
+            "50"
+          ],
           "correta": 3
         },
         {
           "id": "t13",
           "pergunta": "Um total de 81 balas foi distribuído igualmente entre 9 crianças. Quantas balas cada criança recebeu?",
-          "alternativas": ["10", "9", "11", "13"],
+          "alternativas": [
+            "10",
+            "9",
+            "11",
+            "13"
+          ],
           "correta": 1
         },
         {
           "id": "t14",
           "pergunta": "Uma biblioteca organizou 36 livros igualmente em 4 prateleiras. Quantos livros há em cada prateleira?",
-          "alternativas": ["9", "7", "4", "10"],
+          "alternativas": [
+            "9",
+            "7",
+            "4",
+            "10"
+          ],
           "correta": 0
         },
         {
           "id": "t15",
           "pergunta": "Um fazendeiro tem 20 ovos e os guarda em caixas com 2 ovos cada. Quantas caixas ele usará?",
-          "alternativas": ["18", "19", "10", "21"],
+          "alternativas": [
+            "18",
+            "19",
+            "10",
+            "21"
+          ],
           "correta": 2
         },
         {
           "id": "t16",
           "pergunta": "Uma empresa distribuiu 60 panfletos em 6 minutos. Quantos panfletos foram distribuídos por minuto?",
-          "alternativas": ["19", "20", "22", "10"],
+          "alternativas": [
+            "19",
+            "20",
+            "22",
+            "10"
+          ],
           "correta": 3
         },
         {
           "id": "t17",
           "pergunta": "Em uma fábrica, 30 peças foram produzidas em 5 horas. Qual foi a produção por hora?",
-          "alternativas": ["5", "6", "3", "4"],
+          "alternativas": [
+            "5",
+            "6",
+            "3",
+            "4"
+          ],
           "correta": 1
         },
         {
           "id": "t18",
           "pergunta": "Uma pessoa gastou 45 reais em 9 minutos. Qual foi a média de gasto por minuto?",
-          "alternativas": ["5 reais", "4 reais", "9 reais", "1 real"],
+          "alternativas": [
+            "5 reais",
+            "4 reais",
+            "9 reais",
+            "1 real"
+          ],
           "correta": 0
         },
         {
           "id": "t19",
           "pergunta": "Um caminhão transportou 48 caixas em 8 viagens. Quantas caixas foram transportadas por viagem?",
-          "alternativas": ["4", "5", "6", "7"],
+          "alternativas": [
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
           "correta": 2
         },
         {
           "id": "t20",
           "pergunta": "Uma loja vendeu 10 camisetas em 5 minutos. Qual foi a média de vendas por minuto?",
-          "alternativas": ["1", "3", "4", "2"],
+          "alternativas": [
+            "1",
+            "3",
+            "4",
+            "2"
+          ],
           "correta": 3
         },
         {
           "id": "t21",
           "pergunta": "Um hotel hospedou 21 pessoas em 3 dias. Quantas pessoas, em média, se hospedaram por dia?",
-          "alternativas": ["8", "7", "9", "6"],
+          "alternativas": [
+            "8",
+            "7",
+            "9",
+            "6"
+          ],
           "correta": 1
         },
         {
           "id": "t22",
           "pergunta": "Uma turma dividiu uma conta de 60 reais igualmente entre 5 pessoas. Quanto cada um pagou?",
-          "alternativas": ["12 reais", "14 reais", "19 reais", "13 reais"],
+          "alternativas": [
+            "12 reais",
+            "14 reais",
+            "19 reais",
+            "13 reais"
+          ],
           "correta": 0
         },
         {
           "id": "t23",
           "pergunta": "Um grupo de 14 alunos foi dividido em equipes de 2 alunos. Quantas equipes foram formadas?",
-          "alternativas": ["10", "9", "7", "8"],
+          "alternativas": [
+            "10",
+            "9",
+            "7",
+            "8"
+          ],
           "correta": 2
         },
         {
           "id": "t24",
           "pergunta": "Uma máquina fabrica 24 peças em 3 horas. Quantas peças ela fabrica por hora?",
-          "alternativas": ["3", "4", "5", "8"],
+          "alternativas": [
+            "3",
+            "4",
+            "5",
+            "8"
+          ],
           "correta": 3
+        },
+        {
+          "id": "c1",
+          "pergunta": "Pense rápido! Qual é o resultado da operação: 10 × 5?",
+          "alternativas": [
+            "50",
+            "15",
+            "55",
+            "40"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c2",
+          "pergunta": "Quanto é 20 × 4?",
+          "alternativas": [
+            "60",
+            "80",
+            "24",
+            "100"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c3",
+          "pergunta": "Quanto é 30 × 3?",
+          "alternativas": [
+            "60",
+            "33",
+            "90",
+            "120"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c4",
+          "pergunta": "O resultado da multiplicação 100 × 6 é:",
+          "alternativas": [
+            "106",
+            "60",
+            "6.000",
+            "600"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c5",
+          "pergunta": "Quanto é 9 × 6?",
+          "alternativas": [
+            "54",
+            "64",
+            "84",
+            "56"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c6",
+          "pergunta": "Quanto é 11 × 8?",
+          "alternativas": [
+            "98",
+            "88",
+            "78",
+            "118"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c7",
+          "pergunta": "Quanto é 15 × 10?",
+          "alternativas": [
+            "150",
+            "105",
+            "250",
+            "1.500"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c8",
+          "pergunta": "Pense rápido! Qual é o resultado da operação: 100 ÷ 10?",
+          "alternativas": [
+            "1",
+            "20",
+            "10",
+            "50"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c9",
+          "pergunta": "Quanto é 200 ÷ 2?",
+          "alternativas": [
+            "50",
+            "20",
+            "400",
+            "100"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c10",
+          "pergunta": "Quanto é 300 ÷ 3?",
+          "alternativas": [
+            "100",
+            "30",
+            "10",
+            "900"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c11",
+          "pergunta": "O resultado da divisão 500 ÷ 5 é:",
+          "alternativas": [
+            "50",
+            "100",
+            "10",
+            "250"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c12",
+          "pergunta": "Quanto é 120 ÷ 10?",
+          "alternativas": [
+            "120",
+            "10",
+            "20",
+            "12"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c13",
+          "pergunta": "Quanto é 1.000 ÷ 10?",
+          "alternativas": [
+            "10",
+            "100",
+            "1.000",
+            "500"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c14",
+          "pergunta": "Quanto é 2.000 + 1.000?",
+          "alternativas": [
+            "3.000",
+            "2.100",
+            "4.000",
+            "3.100"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c15",
+          "pergunta": "Quanto é 2.000 − 1.000?",
+          "alternativas": [
+            "500",
+            "1.500",
+            "1.000",
+            "1.100"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c16",
+          "pergunta": "Quanto é 1.500 − 500?",
+          "alternativas": [
+            "1.000",
+            "900",
+            "1.100",
+            "500"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c17",
+          "pergunta": "Pense rápido! Qual é o resultado da operação: 500 − 200?",
+          "alternativas": [
+            "200",
+            "400",
+            "300",
+            "350"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c18",
+          "pergunta": "É correto afirmar que o resultado de 1.000 − 300 é:",
+          "alternativas": [
+            "700",
+            "800",
+            "600",
+            "750"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c19",
+          "pergunta": "Quanto é 750 − 250?",
+          "alternativas": [
+            "400",
+            "500",
+            "550",
+            "450"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c20",
+          "pergunta": "É correto afirmar que a soma dos números 1.200 + 300 é:",
+          "alternativas": [
+            "1.400",
+            "1.600",
+            "1.500",
+            "1.300"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c21",
+          "pergunta": "Pense rápido! Qual é o resultado da operação: 120 + 230?",
+          "alternativas": [
+            "350",
+            "340",
+            "450",
+            "250"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c22",
+          "pergunta": "O resultado da adição dos números 125 + 125 é:",
+          "alternativas": [
+            "240",
+            "250",
+            "260",
+            "225"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c23",
+          "pergunta": "Atenção! A resposta correta da adição 450 + 150 é:",
+          "alternativas": [
+            "500",
+            "600",
+            "650",
+            "550"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c24",
+          "pergunta": "Quanto é 450 + 350?",
+          "alternativas": [
+            "800",
+            "700",
+            "850",
+            "750"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c25",
+          "pergunta": "Quanto é 98 − 35?",
+          "alternativas": [
+            "63",
+            "53",
+            "83",
+            "73"
+          ],
+          "correta": 0
         }
       ]
     },
     {
       "id": "bloco2_dezenas",
-      "nome": "Bloco 2 — Dezenas e Múltiplos (Médio)",
+      "nome": "Bloco 2 — Médio (Dezenas, Múltiplos e Operações)",
       "cor": "#f59e0b",
       "perguntas": [
         {
           "id": "p1",
           "pergunta": "Sou um número par. Sou maior que 20. Sou múltiplo de 6. Qual alternativa correta?",
-          "alternativas": ["16", "24", "28", "35"],
+          "alternativas": [
+            "16",
+            "24",
+            "28",
+            "35"
+          ],
           "correta": 1
         },
         {
           "id": "p2",
           "pergunta": "Sou um número ímpar. Sou maior que 30 e menor que 40. Sou múltiplo de 5. Qual alternativa correta?",
-          "alternativas": ["30", "33", "35", "40"],
+          "alternativas": [
+            "30",
+            "33",
+            "35",
+            "40"
+          ],
           "correta": 2
         },
         {
           "id": "p3",
           "pergunta": "Sou o dobro de 14. Sou um número par. Sou maior que 25. Qual alternativa correta?",
-          "alternativas": ["28", "24", "26", "32"],
+          "alternativas": [
+            "28",
+            "24",
+            "26",
+            "32"
+          ],
           "correta": 0
         },
         {
           "id": "p4",
           "pergunta": "Sou a metade de 48. Sou múltiplo de 6. Sou menor que 30. Qual alternativa correta?",
-          "alternativas": ["18", "22", "28", "24"],
+          "alternativas": [
+            "18",
+            "22",
+            "28",
+            "24"
+          ],
           "correta": 3
         },
         {
           "id": "p5",
           "pergunta": "Sou o sucessor de 39. Sou um número par. Meu algarismo das unidades é zero. Qual alternativa correta?",
-          "alternativas": ["39", "40", "41", "50"],
+          "alternativas": [
+            "39",
+            "40",
+            "41",
+            "50"
+          ],
           "correta": 1
         },
         {
           "id": "p6",
           "pergunta": "Sou o antecessor de 50. Sou um número ímpar. Sou múltiplo de 7. Qual alternativa correta?",
-          "alternativas": ["42", "48", "49", "51"],
+          "alternativas": [
+            "42",
+            "48",
+            "49",
+            "51"
+          ],
           "correta": 2
         },
         {
           "id": "p7",
           "pergunta": "Sou maior que 60. Sou menor que 70. Sou múltiplo de 8. Qual alternativa correta?",
-          "alternativas": ["64", "56", "68", "72"],
+          "alternativas": [
+            "64",
+            "56",
+            "68",
+            "72"
+          ],
           "correta": 0
         },
         {
           "id": "p8",
           "pergunta": "Sou o triplo de 9. Sou um número ímpar. Sou menor que 30. A soma dos meus algarismos é 9. Qual alternativa correta?",
-          "alternativas": ["25", "24", "33", "27"],
+          "alternativas": [
+            "25",
+            "24",
+            "33",
+            "27"
+          ],
           "correta": 3
         },
         {
           "id": "p9",
           "pergunta": "Sou o quádruplo de 8. Sou um número par. A soma dos meus algarismos é 5. Sou menor que 40. Qual alternativa correta?",
-          "alternativas": ["28", "32", "36", "38"],
+          "alternativas": [
+            "28",
+            "32",
+            "36",
+            "38"
+          ],
           "correta": 1
         },
         {
           "id": "p10",
           "pergunta": "Sou maior que 25. Sou menor que 35. Minha dezena é 3. Sou o sucessor de 30. Qual alternativa correta?",
-          "alternativas": ["21", "33", "31", "37"],
+          "alternativas": [
+            "21",
+            "33",
+            "31",
+            "37"
+          ],
           "correta": 2
         },
         {
           "id": "p11",
           "pergunta": "Sou maior que 60. Sou menor que 80. Sou múltiplo de 3. A soma dos meus algarismos é 15. Qual alternativa correta?",
-          "alternativas": ["69", "63", "72", "79"],
+          "alternativas": [
+            "69",
+            "63",
+            "72",
+            "79"
+          ],
           "correta": 0
         },
         {
           "id": "p12",
           "pergunta": "Sou maior que 40. Sou menor que 60. Sou um número múltiplo de 6. A soma dos meus algarismos é 9. Qual alternativa correta?",
-          "alternativas": ["48", "36", "45", "54"],
+          "alternativas": [
+            "48",
+            "36",
+            "45",
+            "54"
+          ],
           "correta": 3
         },
         {
           "id": "p13",
           "pergunta": "Sou o dobro de 19. Sou um número par. Sou maior que 30 e menor que 40. A soma dos meus algarismos é 11. Qual alternativa correta?",
-          "alternativas": ["28", "38", "32", "44"],
+          "alternativas": [
+            "28",
+            "38",
+            "32",
+            "44"
+          ],
           "correta": 1
         },
         {
           "id": "p14",
           "pergunta": "Sou maior que 70. Sou menor que 90. Sou múltiplo de 5. A soma dos meus algarismos é 12. Qual alternativa correta?",
-          "alternativas": ["65", "85", "75", "95"],
+          "alternativas": [
+            "65",
+            "85",
+            "75",
+            "95"
+          ],
           "correta": 2
         },
         {
           "id": "p15",
           "pergunta": "Sou menor que 50. Sou maior que 20. Minha dezena é 3. Minha unidade é menor que 7. Qual alternativa correta?",
-          "alternativas": ["34", "27", "37", "23"],
+          "alternativas": [
+            "34",
+            "27",
+            "37",
+            "23"
+          ],
           "correta": 0
         },
         {
           "id": "p16",
           "pergunta": "Sou par e maior que 40. Sou menor que 60. Sou múltiplo de 4. A soma dos meus algarismos é 7. Qual alternativa correta?",
-          "alternativas": ["43", "44", "53", "52"],
+          "alternativas": [
+            "43",
+            "44",
+            "53",
+            "52"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c26",
+          "pergunta": "Pense rápido! Qual é o resultado da operação: 125 + 234?",
+          "alternativas": [
+            "359",
+            "465",
+            "336",
+            "369"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c27",
+          "pergunta": "Atenção! A resposta correta da adição 346 + 152 é:",
+          "alternativas": [
+            "388",
+            "496",
+            "489",
+            "498"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c28",
+          "pergunta": "Se somarmos os números 340 + 260, teremos como resultado correto:",
+          "alternativas": [
+            "500",
+            "590",
+            "610",
+            "600"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c29",
+          "pergunta": "Some 1.050 + 250. O resultado será:",
+          "alternativas": [
+            "1.200",
+            "1.350",
+            "1.300",
+            "1.400"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c30",
+          "pergunta": "Quanto é 2.300 + 1.500?",
+          "alternativas": [
+            "3.700",
+            "3.900",
+            "4.800",
+            "3.800"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c31",
+          "pergunta": "Quanto é 1.500 + 300 + 200?",
+          "alternativas": [
+            "2.000",
+            "1.700",
+            "1.900",
+            "1.970"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c32",
+          "pergunta": "Quanto é 900 + 300 − 200?",
+          "alternativas": [
+            "1.000",
+            "1.200",
+            "1.100",
+            "1.400"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c33",
+          "pergunta": "Atenção! A resposta correta da subtração 900 − 450 é:",
+          "alternativas": [
+            "550",
+            "350",
+            "500",
+            "450"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c34",
+          "pergunta": "O resultado da subtração 850 − 150 é:",
+          "alternativas": [
+            "600",
+            "800",
+            "650",
+            "700"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c35",
+          "pergunta": "Quanto é 720 − 310?",
+          "alternativas": [
+            "430",
+            "410",
+            "310",
+            "510"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c36",
+          "pergunta": "Quanto é 558 − 125?",
+          "alternativas": [
+            "333",
+            "233",
+            "433",
+            "123"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c37",
+          "pergunta": "Quanto é 50 × 8?",
+          "alternativas": [
+            "400",
+            "350",
+            "450",
+            "580"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c38",
+          "pergunta": "Quanto é 12 × 5?",
+          "alternativas": [
+            "50",
+            "60",
+            "70",
+            "65"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c39",
+          "pergunta": "Quanto é 25 × 4?",
+          "alternativas": [
+            "75",
+            "125",
+            "100",
+            "80"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c40",
+          "pergunta": "Quanto é 12 × 7?",
+          "alternativas": [
+            "74",
+            "84",
+            "94",
+            "104"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c41",
+          "pergunta": "Quanto é 800 ÷ 4?",
+          "alternativas": [
+            "400",
+            "100",
+            "200",
+            "20"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c42",
+          "pergunta": "Quanto é 1.200 ÷ 4?",
+          "alternativas": [
+            "400",
+            "30",
+            "200",
+            "300"
+          ],
           "correta": 3
         }
       ]
     },
     {
       "id": "bloco3_enigmas",
-      "nome": "Bloco 3 — Enigmas de Algarismos (Intermediário)",
+      "nome": "Bloco 3 — Intermediário (Enigmas e Operações)",
       "cor": "#38bdf8",
       "perguntas": [
         {
           "id": "p17",
           "pergunta": "Sou menor que 50. Sou maior que 20. Sou um número ímpar. A soma dos algarismos do meu número é 8. Qual alternativa correta?",
-          "alternativas": ["29", "35", "17", "26"],
+          "alternativas": [
+            "29",
+            "35",
+            "17",
+            "26"
+          ],
           "correta": 1
         },
         {
           "id": "p18",
           "pergunta": "Sou múltiplo de 9. Sou maior que 50 e menor que 80. A soma dos meus algarismos é 9. Meu algarismo das dezenas é o dobro do das unidades. Qual alternativa correta?",
-          "alternativas": ["54", "72", "63", "81"],
+          "alternativas": [
+            "54",
+            "72",
+            "63",
+            "81"
+          ],
           "correta": 2
         },
         {
           "id": "p19",
           "pergunta": "Sou menor que 85. Sou um número par. Sou múltiplo de 8. Qual alternativa correta?",
-          "alternativas": ["64", "82", "71", "88"],
+          "alternativas": [
+            "64",
+            "82",
+            "71",
+            "88"
+          ],
           "correta": 0
         },
         {
           "id": "p20",
           "pergunta": "Sou maior que 70 e menor que 90. Sou um número ímpar. A soma dos algarismos do meu número é 12. O algarismo das unidades é 5. Qual alternativa correta?",
-          "alternativas": ["84", "86", "69", "75"],
+          "alternativas": [
+            "84",
+            "86",
+            "69",
+            "75"
+          ],
           "correta": 3
         },
         {
           "id": "p21",
           "pergunta": "Sou maior que 30. O algarismo das unidades é maior que o da dezena. A soma dos meus algarismos é 9. Qual alternativa correta?",
-          "alternativas": ["54", "36", "28", "63"],
+          "alternativas": [
+            "54",
+            "36",
+            "28",
+            "63"
+          ],
           "correta": 1
         },
         {
           "id": "p22",
           "pergunta": "Sou um número ímpar. A soma dos meus algarismos é 11. Sou múltiplo de 5. Qual alternativa correta?",
-          "alternativas": ["47", "52", "65", "82"],
+          "alternativas": [
+            "47",
+            "52",
+            "65",
+            "82"
+          ],
           "correta": 2
         },
         {
           "id": "p23",
           "pergunta": "Sou maior que 50 e menor que 70. Sou múltiplo de 3. A soma dos meus algarismos é 9. O algarismo das dezenas é o dobro do das unidades. Qual alternativa correta?",
-          "alternativas": ["63", "54", "36", "48"],
+          "alternativas": [
+            "63",
+            "54",
+            "36",
+            "48"
+          ],
           "correta": 0
         },
         {
           "id": "p24",
           "pergunta": "Sou maior que 25. Sou múltiplo de 5. O algarismo das unidades é menor que a dezena. Qual alternativa correta?",
-          "alternativas": ["24", "32", "62", "30"],
+          "alternativas": [
+            "24",
+            "32",
+            "62",
+            "30"
+          ],
           "correta": 3
         },
         {
           "id": "p25",
           "pergunta": "Sou maior que 30 e menor que 60. Sou múltiplo de 5. O algarismo das unidades é maior que a dezena. Qual alternativa correta?",
-          "alternativas": ["39", "35", "65", "55"],
+          "alternativas": [
+            "39",
+            "35",
+            "65",
+            "55"
+          ],
           "correta": 1
         },
         {
           "id": "p26",
           "pergunta": "Sou maior que 80 e menor que 90. Sou um número ímpar. A soma dos meus algarismos é 13. Qual alternativa correta?",
-          "alternativas": ["83", "87", "85", "81"],
+          "alternativas": [
+            "83",
+            "87",
+            "85",
+            "81"
+          ],
           "correta": 2
         },
         {
           "id": "p27",
           "pergunta": "Sou menor que 46. Sou múltiplo de 3. A soma dos meus algarismos é 6. Qual alternativa correta?",
-          "alternativas": ["42", "45", "48", "44"],
+          "alternativas": [
+            "42",
+            "45",
+            "48",
+            "44"
+          ],
           "correta": 0
         },
         {
           "id": "p28",
           "pergunta": "Sou maior que 53. A soma dos meus algarismos é 11. Sou um número par. Qual alternativa correta?",
-          "alternativas": ["52", "58", "65", "56"],
+          "alternativas": [
+            "52",
+            "58",
+            "65",
+            "56"
+          ],
           "correta": 3
         },
         {
           "id": "p29",
           "pergunta": "Estou entre 90 e 99. Sou um número ímpar. Sou múltiplo de 5. Qual alternativa correta?",
-          "alternativas": ["97", "95", "89", "92"],
+          "alternativas": [
+            "97",
+            "95",
+            "89",
+            "92"
+          ],
           "correta": 1
         },
         {
           "id": "p30",
           "pergunta": "A unidade é menor que a dezena. Sou múltiplo de 3. A soma dos meus algarismos é 9. Qual alternativa correta?",
-          "alternativas": ["65", "60", "63", "67"],
+          "alternativas": [
+            "65",
+            "60",
+            "63",
+            "67"
+          ],
           "correta": 2
         },
         {
           "id": "p31",
           "pergunta": "Sou maior que 20. Meus dois algarismos são iguais. O valor da minha dezena é menor que 3. Qual alternativa correta?",
-          "alternativas": ["28", "33", "26", "22"],
+          "alternativas": [
+            "28",
+            "33",
+            "26",
+            "22"
+          ],
           "correta": 3
         },
         {
           "id": "p32",
           "pergunta": "Sou maior que 36. Sou múltiplo de 5. Minha unidade é maior que a dezena. Qual alternativa correta?",
-          "alternativas": ["45", "35", "54", "38"],
+          "alternativas": [
+            "45",
+            "35",
+            "54",
+            "38"
+          ],
           "correta": 0
+        },
+        {
+          "id": "c43",
+          "pergunta": "É correto afirmar que a soma dos números 275 + 318 é:",
+          "alternativas": [
+            "593",
+            "493",
+            "293",
+            "693"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c44",
+          "pergunta": "O resultado da adição dos números 1.245 + 1.100 é:",
+          "alternativas": [
+            "2.340",
+            "1.445",
+            "2.345",
+            "2.354"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c45",
+          "pergunta": "Some 1.200 + 1.300 + 500. O resultado será:",
+          "alternativas": [
+            "1.500",
+            "1.700",
+            "1.800",
+            "3.000"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c46",
+          "pergunta": "Quanto é 2.450 + 1.550?",
+          "alternativas": [
+            "3.900",
+            "4.000",
+            "4.100",
+            "3.000"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c47",
+          "pergunta": "Quanto é 1.250 − 750?",
+          "alternativas": [
+            "600",
+            "450",
+            "500",
+            "550"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c48",
+          "pergunta": "Quanto é 3.000 − 1.200?",
+          "alternativas": [
+            "2.800",
+            "1.800",
+            "1.900",
+            "2.200"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c49",
+          "pergunta": "Quanto é 4.000 − 2.500?",
+          "alternativas": [
+            "2.500",
+            "1.000",
+            "2.000",
+            "1.500"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c50",
+          "pergunta": "Quanto é 24 × 5?",
+          "alternativas": [
+            "125",
+            "120",
+            "130",
+            "145"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c51",
+          "pergunta": "Quanto é 600 ÷ 20?",
+          "alternativas": [
+            "30",
+            "3",
+            "300",
+            "60"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c52",
+          "pergunta": "Quanto é 400 ÷ 8?",
+          "alternativas": [
+            "40",
+            "80",
+            "50",
+            "60"
+          ],
+          "correta": 2
         }
       ]
     },
     {
       "id": "bloco4_centenas_milhares",
-      "nome": "Bloco 4 — Centenas e Milhares (Difícil)",
+      "nome": "Bloco 4 — Difícil (Centenas, Milhares e Desafios)",
       "cor": "#ef4444",
       "perguntas": [
         {
           "id": "p33",
           "pergunta": "Estou entre 300 e 400. Minha dezena é 4. Sou um número ímpar. Qual alternativa correta?",
-          "alternativas": ["374", "347", "437", "344"],
+          "alternativas": [
+            "374",
+            "347",
+            "437",
+            "344"
+          ],
           "correta": 1
         },
         {
           "id": "p34",
           "pergunta": "Tenho 5 centenas. Minha unidade é 2. Minha dezena é 8. Qual alternativa correta?",
-          "alternativas": ["528", "592", "582", "682"],
+          "alternativas": [
+            "528",
+            "592",
+            "582",
+            "682"
+          ],
           "correta": 2
         },
         {
           "id": "p35",
           "pergunta": "Sou um número par. Tenho 7 centenas. A soma dos meus algarismos é 15. Qual alternativa correta?",
-          "alternativas": ["762", "723", "728", "637"],
+          "alternativas": [
+            "762",
+            "723",
+            "728",
+            "637"
+          ],
           "correta": 0
         },
         {
           "id": "p36",
           "pergunta": "Sou maior que 900. Sou múltiplo de 5. Minha dezena é 4. Qual alternativa correta?",
-          "alternativas": ["954", "935", "845", "945"],
+          "alternativas": [
+            "954",
+            "935",
+            "845",
+            "945"
+          ],
           "correta": 3
         },
         {
           "id": "p37",
           "pergunta": "Tenho 6 centenas. A soma dos meus algarismos é 15. Sou um número par. Qual alternativa correta?",
-          "alternativas": ["683", "618", "637", "608"],
+          "alternativas": [
+            "683",
+            "618",
+            "637",
+            "608"
+          ],
           "correta": 1
         },
         {
           "id": "p38",
           "pergunta": "Tenho 4 centenas. Sou múltiplo de 10. Minha dezena é 7. Qual alternativa correta?",
-          "alternativas": ["407", "475", "470", "570"],
+          "alternativas": [
+            "407",
+            "475",
+            "470",
+            "570"
+          ],
           "correta": 2
         },
         {
           "id": "p39",
           "pergunta": "Estou entre 800 e 900. Minha unidade é 3. Minha dezena é 5. Qual alternativa correta?",
-          "alternativas": ["853", "835", "852", "953"],
+          "alternativas": [
+            "853",
+            "835",
+            "852",
+            "953"
+          ],
           "correta": 0
         },
         {
           "id": "p40",
           "pergunta": "Os três algarismos são iguais. Sou maior que 950. Sou um número ímpar. Qual alternativa correta?",
-          "alternativas": ["909", "990", "989", "999"],
+          "alternativas": [
+            "909",
+            "990",
+            "989",
+            "999"
+          ],
           "correta": 3
         },
         {
           "id": "p41",
           "pergunta": "Estou entre 1.200 e 1.300. Minha dezena é 4. Sou um número par. Qual alternativa correta?",
-          "alternativas": ["1.284", "1.248", "1.428", "2.248"],
+          "alternativas": [
+            "1.284",
+            "1.248",
+            "1.428",
+            "2.248"
+          ],
           "correta": 1
         },
         {
           "id": "p42",
           "pergunta": "Tenho 3 unidades de milhar. Minha centena é 6. Sou múltiplo de 5. Qual alternativa correta?",
-          "alternativas": ["3.652", "3.506", "3.605", "4.605"],
+          "alternativas": [
+            "3.652",
+            "3.506",
+            "3.605",
+            "4.605"
+          ],
           "correta": 2
         },
         {
           "id": "p43",
           "pergunta": "Sou maior que 4.800. A soma dos meus algarismos é 21. Sou um número par. Qual alternativa correta?",
-          "alternativas": ["4.872", "4.682", "4.875", "5.872"],
+          "alternativas": [
+            "4.872",
+            "4.682",
+            "4.875",
+            "5.872"
+          ],
           "correta": 0
         },
         {
           "id": "p44",
           "pergunta": "Estou entre 2.300 e 2.400. Minha dezena é 1. Sou um número ímpar. Qual alternativa correta?",
-          "alternativas": ["2.391", "2.219", "3.319", "2.319"],
+          "alternativas": [
+            "2.391",
+            "2.219",
+            "3.319",
+            "2.319"
+          ],
           "correta": 3
         },
         {
           "id": "p45",
           "pergunta": "Tenho 5 unidades de milhar. Sou múltiplo de 10. Minha centena é 4. Qual alternativa correta?",
-          "alternativas": ["5.401", "5.460", "5.640", "6.460"],
+          "alternativas": [
+            "5.401",
+            "5.460",
+            "5.640",
+            "6.460"
+          ],
           "correta": 1
         },
         {
           "id": "p46",
           "pergunta": "Tenho 7 unidades de milhar. Minha centena é 1. A soma dos meus algarismos é 15. Qual alternativa correta?",
-          "alternativas": ["7.315", "7.105", "7.125", "8.125"],
+          "alternativas": [
+            "7.315",
+            "7.105",
+            "7.125",
+            "8.125"
+          ],
           "correta": 2
         },
         {
           "id": "p47",
           "pergunta": "Tenho 8 unidades de milhar. Minha centena é 3. Minha unidade é 4. Qual alternativa correta?",
-          "alternativas": ["8.304", "8.034", "8.340", "9.304"],
+          "alternativas": [
+            "8.304",
+            "8.034",
+            "8.340",
+            "9.304"
+          ],
           "correta": 0
         },
         {
           "id": "p48",
           "pergunta": "Meus quatro algarismos são iguais. Sou maior que 9.900. A soma dos meus algarismos é 36. Qual alternativa correta?",
-          "alternativas": ["9.909", "9.990", "8.999", "9.999"],
+          "alternativas": [
+            "9.909",
+            "9.990",
+            "8.999",
+            "9.999"
+          ],
           "correta": 3
+        },
+        {
+          "id": "c53",
+          "pergunta": "Se somarmos os números 426 + 387, teremos como resultado correto:",
+          "alternativas": [
+            "803",
+            "813",
+            "713",
+            "823"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c54",
+          "pergunta": "Quanto é 5 × 5 + 15?",
+          "alternativas": [
+            "25",
+            "30",
+            "40",
+            "50"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c55",
+          "pergunta": "Quanto é 10.000 − 8.600?",
+          "alternativas": [
+            "1.400",
+            "2.400",
+            "6.600",
+            "2.200"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c56",
+          "pergunta": "Quanto é 1.100 + 365 + 100?",
+          "alternativas": [
+            "1.665",
+            "1.465",
+            "1.565",
+            "2.125"
+          ],
+          "correta": 2
+        },
+        {
+          "id": "c57",
+          "pergunta": "Quanto é 5.000 + 3.500 + 1.500?",
+          "alternativas": [
+            "9.000",
+            "8.500",
+            "9.500",
+            "10.000"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c58",
+          "pergunta": "Quanto é 10.000 − 6.785?",
+          "alternativas": [
+            "3.215",
+            "2.215",
+            "4.215",
+            "1.215"
+          ],
+          "correta": 0
+        },
+        {
+          "id": "c59",
+          "pergunta": "Quanto é 15.000 + 3.850?",
+          "alternativas": [
+            "18.550",
+            "18.850",
+            "17.750",
+            "18.750"
+          ],
+          "correta": 1
+        },
+        {
+          "id": "c60",
+          "pergunta": "Quanto é 40 × 12?",
+          "alternativas": [
+            "440",
+            "520",
+            "460",
+            "480"
+          ],
+          "correta": 3
+        },
+        {
+          "id": "c61",
+          "pergunta": "Quanto é 125 × 4?",
+          "alternativas": [
+            "400",
+            "500",
+            "450",
+            "525"
+          ],
+          "correta": 1
         }
       ]
     }
