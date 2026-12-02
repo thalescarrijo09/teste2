@@ -2194,14 +2194,14 @@
         card.className = 'tablet-card';
         st.className = 'tc-status';
 
-        if (myAns) {
+        if (s.roundStatus === 'reading' || s.roundStatus === 'countdown') {
+          st.textContent = '🔊 Esperando leitura...';
+        } else if (myAns) {
           const ordCls = myAns.order === 1 ? 'ord-1' : 'ord-2';
           card.classList.add('answered');
           if (myAns.order === 1) card.classList.add('first-place');
           st.classList.add('locked');
           st.innerHTML = `<span class="tc-order-pill ${ordCls}">${myAns.order}º</span> Respondeu em ${formatSec(myAns.elapsedMs)} 🔒`;
-        } else if (s.roundStatus === 'reading') {
-          st.textContent = '🔊 Aguardando leitura...';
         } else if (s.roundStatus === 'open') {
           st.textContent = '⏳ Escolhendo...';
         } else {
@@ -2259,11 +2259,41 @@
     function handleOperatorMessage(msg) {
       if (!msg || typeof msg !== 'object') return;
       switch (msg.type) {
-        case 'STATE_UPDATE':
-          currentState = { ...currentState, ...msg.state };
+        case 'STATE_UPDATE': {
+          const incoming = msg.state || {};
+          currentState = {
+            title: incoming.title || currentState.title || 'Desafio da Tabuada — Mineiros - GO',
+            category: incoming.category || currentState.category || '4ano',
+            view: incoming.view || 'espera',
+            teams: incoming.teams || currentState.teams || Bracket9.defaultTeams(),
+            participants: incoming.participants || currentState.participants || Bracket9.defaultParticipants(incoming.category || '4ano'),
+            results: incoming.results || {},
+            activeMatchId: incoming.activeMatchId !== undefined ? incoming.activeMatchId : 1,
+            matchPoints: {
+              a: (incoming.matchPoints && incoming.matchPoints.a) || 0,
+              b: (incoming.matchPoints && incoming.matchPoints.b) || 0
+            },
+            schoolConfirmed: {
+              a: !!(incoming.schoolConfirmed && incoming.schoolConfirmed.a),
+              b: !!(incoming.schoolConfirmed && incoming.schoolConfirmed.b)
+            },
+            currentQuestion: incoming.currentQuestion || null,
+            currentBlock: incoming.currentBlock || null,
+            roundStatus: incoming.roundStatus || 'idle',
+            tabletAnswers: {
+              a: (incoming.tabletAnswers && incoming.tabletAnswers.a) || null,
+              b: (incoming.tabletAnswers && incoming.tabletAnswers.b) || null
+            },
+            lastRoundSummary: incoming.lastRoundSummary || null,
+            lastMatchResult: incoming.lastMatchResult || null,
+            pendingMatchVictory: incoming.pendingMatchVictory || null,
+            isSuddenDeath: !!incoming.isSuddenDeath,
+            isDecisive: !!incoming.isDecisive
+          };
           if (msg.resetTimer) stopTimer(true);
           renderAll();
           break;
+        }
         case 'COUNTDOWN_START':
           startCountdownOverlay(msg.duration || 3, msg.startedAt || Date.now(), msg.labelText);
           break;
