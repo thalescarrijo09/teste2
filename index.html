@@ -1873,10 +1873,25 @@
       return { start, onWordBoundary, stop, showChampionIdle, releaseChampionHold };
     })();
 
+    let lastVoiceConfig = { voiceName: '', rate: 1.0, pitch: 1.0 };
+    let autoFinalSpeechTimer = null;
+    let lastSpokenChampionKey = '';
+    let lastSpokenPodiumKey = '';
+    let pendingSpeakTimeout = null;
+
+    function cancelAutoFinalSpeech() {
+      if (autoFinalSpeechTimer) {
+        clearTimeout(autoFinalSpeechTimer);
+        autoFinalSpeechTimer = null;
+      }
+    }
+
     function stopSpeech() {
       activeSpeechToken++;
+      cancelAutoFinalSpeech();
+      if (pendingSpeakTimeout) { clearTimeout(pendingSpeakTimeout); pendingSpeakTimeout = null; }
       window._activeUtterance = null;
-      window.speechSynthesis.cancel();
+      try { window.speechSynthesis.cancel(); } catch (e) {}
       PresenterAnim.stop(true);
       if (!timerInterval) setAudioPill('', '');
     }
@@ -1884,7 +1899,21 @@
     function speakText(text, voiceName, rate = 1.0, questionId = null, autoRelease = false, pillText = '', speechMode = 'question', showPresenter = false, pitch = 1.0) {
       activeSpeechToken++;
       const myToken = activeSpeechToken;
-      window.speechSynthesis.cancel();
+      cancelAutoFinalSpeech();
+      if (pendingSpeakTimeout) { clearTimeout(pendingSpeakTimeout); pendingSpeakTimeout = null; }
+
+      if (voiceName !== undefined && voiceName !== null) lastVoiceConfig.voiceName = voiceName;
+      if (rate) lastVoiceConfig.rate = Number(rate) || 1.0;
+      if (pitch !== undefined && pitch !== null) lastVoiceConfig.pitch = Number(pitch) || 1.0;
+
+      if (speechMode === 'champion' && currentState.pendingMatchVictory) {
+        lastSpokenChampionKey = `${currentState.category}|${currentState.pendingMatchVictory.winnerName}`;
+      } else if (speechMode === 'podium') {
+        lastSpokenPodiumKey = `${currentState.category}|podium`;
+      }
+
+      const wasBusy = !!(window.speechSynthesis && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+      try { window.speechSynthesis.cancel(); } catch (e) {}
       PresenterAnim.stop(true);
       if (!text) return;
 
@@ -1895,51 +1924,118 @@
         speechMode === 'podium'
       );
 
-      const utter = new SpeechSynthesisUtterance(text);
-      window._activeUtterance = utter;
-      utter.lang = 'pt-BR';
-      utter.rate = Number(rate) || 1.0;
-      utter.pitch = Math.max(0.5, Math.min(2.0, Number(pitch) || 1.0));
+      const effectiveRate = Number(rate) || 1.0;
+      const effectivePitch = Math.max(0.5, Math.min(2.0, Number(pitch) || 1.0));
 
-      const voices = getPtBrVoices();
-      let chosen = null;
-      if (voiceName) chosen = voices.find(v => v.name === voiceName);
-      if (!chosen) {
-        chosen = voices.find(v => /Thalita|Francisca|Antonio|Google português/i.test(v.name)) ||
-                 voices.find(v => /pt-BR/i.test(v.lang)) ||
-                 voices[0];
-      }
-      if (chosen) utter.voice = chosen;
+      // Mostra a robozinha imediatamente sem depender do atraso do utter.onstart (vozes online do Edge)
+      setAudioPill(pillText || '🔊 Lendo pergunta...', 'speaking');
+      if (usePresenter) PresenterAnim.start(speechMode, text, effectiveRate);
 
-      utter.onstart = () => {
+      function startUtterance(useFallbackVoice) {
         if (myToken !== activeSpeechToken) return;
-        setAudioPill(pillText || '🔊 Lendo pergunta...', 'speaking');
-        if (usePresenter) PresenterAnim.start(speechMode, text, utter.rate);
-      };
+        const utter = new SpeechSynthesisUtterance(text);
+        window._activeUtterance = utter;
+        utter.lang = 'pt-BR';
+        utter.rate = effectiveRate;
+        utter.pitch = effectivePitch;
 
-      utter.onboundary = (ev) => {
-        if (myToken !== activeSpeechToken) return;
-        if (usePresenter && ev && typeof ev.charIndex === 'number') {
-          PresenterAnim.onWordBoundary(ev.charIndex);
+        const voices = getPtBrVoices();
+        let chosen = null;
+        if (!useFallbackVoice && voiceName) {
+          chosen = voices.find(v => v.name === voiceName);
         }
-      };
+        if (!chosen) {
+          if (useFallbackVoice) {
+            chosen = voices.find(v => v.localService && /pt-BR/i.test(v.lang)) ||
+                     voices.find(v => /pt-BR/i.test(v.lang)) ||
+                     voices[0];
+          } else {
+            chosen = voices.find(v => /Thalita|Francisca|Antonio|Google português/i.test(v.name)) ||
+                     voices.find(v => /pt-BR/i.test(v.lang)) ||
+                     voices[0];
+          }
+        }
+        if (chosen) utter.voice = chosen;
 
-      utter.onend = () => {
-        if (myToken !== activeSpeechToken) return;
-        window._activeUtterance = null;
-        if (usePresenter) PresenterAnim.stop(false);
-        if (!timerInterval) setAudioPill('', '');
-        sendToOperator({ type: 'SPEECH_ENDED', questionId, autoRelease });
-      };
+        let didStart = false;
+        utter.onstart = () => {
+          if (myToken !== activeSpeechToken) return;
+          didStart = true;
+          setAudioPill(pillText || '🔊 Lendo pergunta...', 'speaking');
+          if (usePresenter) PresenterAnim.onWordBoundary(0);
+        };
 
-      utter.onerror = () => {
-        if (myToken !== activeSpeechToken) return;
-        window._activeUtterance = null;
-        if (usePresenter) PresenterAnim.stop(true);
-        if (!timerInterval) setAudioPill('', '');
-      };
+        utter.onboundary = (ev) => {
+          if (myToken !== activeSpeechToken) return;
+          didStart = true;
+          if (usePresenter && ev && typeof ev.charIndex === 'number') {
+            PresenterAnim.onWordBoundary(ev.charIndex);
+          }
+        };
 
-      window.speechSynthesis.speak(utter);
+        utter.onend = () => {
+          if (myToken !== activeSpeechToken) return;
+          window._activeUtterance = null;
+          if (usePresenter) PresenterAnim.stop(false);
+          if (!timerInterval) setAudioPill('', '');
+          sendToOperator({ type: 'SPEECH_ENDED', questionId, autoRelease });
+        };
+
+        utter.onerror = () => {
+          if (myToken !== activeSpeechToken) return;
+          if (!didStart && !useFallbackVoice) {
+            setTimeout(() => startUtterance(true), 120);
+            return;
+          }
+          window._activeUtterance = null;
+          if (usePresenter) PresenterAnim.stop(speechMode !== 'champion');
+          if (!timerInterval) setAudioPill('', '');
+        };
+
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          window._activeUtterance = null;
+        }
+      }
+
+      // No Microsoft Edge, chamar speak() na mesma tick de cancel() pode cancelar a fala nova
+      const speakDelay = wasBusy ? 110 : 30;
+      pendingSpeakTimeout = setTimeout(() => {
+        pendingSpeakTimeout = null;
+        startUtterance(false);
+      }, speakDelay);
+    }
+
+    function triggerChampionAutoSpeech(winnerName) {
+      if (!winnerName) return;
+      const key = `${currentState.category}|${winnerName}`;
+      if (lastSpokenChampionKey === key) return;
+      cancelAutoFinalSpeech();
+      autoFinalSpeechTimer = setTimeout(() => {
+        autoFinalSpeechTimer = null;
+        if (lastSpokenChampionKey === key) return;
+        const v = currentState.pendingMatchVictory;
+        if (currentState.view !== 'vitoria' || !v || !v.isTournamentFinal) return;
+        const catLabel = getCategoryLabel();
+        const text = `Atenção, pessoal! Temos a grande campeã do Desafio da Tabuada de Mineiros, categoria ${catLabel}! Parabéns à ${winnerName}! Uma vitória sensacional! Muitos aplausos para a grande campeã!`;
+        speakText(text, lastVoiceConfig.voiceName, lastVoiceConfig.rate, null, false, `🏆 Campeã: ${winnerName}!`, 'champion', true, lastVoiceConfig.pitch);
+      }, 1150);
+    }
+
+    function triggerPodiumAutoSpeech() {
+      const key = `${currentState.category}|podium`;
+      if (lastSpokenPodiumKey === key) return;
+      cancelAutoFinalSpeech();
+      autoFinalSpeechTimer = setTimeout(() => {
+        autoFinalSpeechTimer = null;
+        if (lastSpokenPodiumKey === key) return;
+        if (currentState.view !== 'classificacao' || !Bracket9.isFinished(currentState.results)) return;
+        const catLabel = getCategoryLabel();
+        const text = `Antes de encerrar, quero agradecer de coração a todas as escolas, alunos, professores e torcidas que participaram e brilharam no Desafio da Tabuada de Mineiros, categoria ${catLabel}! Vocês deram um verdadeiro show de conhecimento e dedicação! Confiram na tela o nosso ranking oficial. Muito obrigada a todos e até a próxima!`;
+        speakText(text, lastVoiceConfig.voiceName, lastVoiceConfig.rate, null, false, '🥇 Ranking Oficial do Desafio!', 'podium', true, lastVoiceConfig.pitch);
+      }, 1050);
     }
 
     // === CRONÔMETRO DE 20 SEGUNDOS ===
@@ -2114,6 +2210,12 @@
       if (!isOnChampionScreen) {
         PresenterAnim.releaseChampionHold();
       }
+      if (s.view !== 'classificacao') {
+        lastSpokenPodiumKey = '';
+      }
+      if (!isOnChampionScreen) {
+        lastSpokenChampionKey = '';
+      }
     }
 
     function renderAll() {
@@ -2231,8 +2333,9 @@
         document.getElementById('vicWinnerName').textContent = v.winnerName;
         document.getElementById('vicWinnerSub').style.display = 'none';
         document.getElementById('vicWaitHint').textContent = '🎉 Parabéns! Aguardando o operador exibir o Pódio Final...';
-        if (currentState.view === 'vitoria' && !window._activeUtterance) {
-          PresenterAnim.showChampionIdle();
+        if (currentState.view === 'vitoria') {
+          if (!window._activeUtterance && !pendingSpeakTimeout) PresenterAnim.showChampionIdle();
+          triggerChampionAutoSpeech(v.winnerName);
         }
         return;
       }
@@ -2443,6 +2546,10 @@
 
     function renderPodium() {
       const standings = Bracket9.calculateStandings(currentState.teams, currentState.results);
+      const titleEl = document.querySelector('#screen-classificacao .podium-title');
+      if (titleEl) {
+        titleEl.textContent = `🏆 Ranking Oficial — ${getCategoryLabel()}`;
+      }
       const container = document.getElementById('telaoPodium');
       if (standings.length === 0) {
         container.innerHTML = `<div class="podium-item pos-1" style="justify-content:center;">O campeonato ainda está em andamento!</div>`;
@@ -2454,6 +2561,10 @@
           <span class="podium-pos">${medals[item.posNum] || '🏅'} ${item.pos}</span>
           <span>${Bracket9.escapeHTML(item.name)}</span>
         </div>`).join('');
+
+      if (currentState.view === 'classificacao') {
+        triggerPodiumAutoSpeech();
+      }
     }
 
     // === COMUNICAÇÃO COM O OPERADOR (LOCAL OU REMOTO VIA FIREBASE) ===

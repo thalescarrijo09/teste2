@@ -1907,7 +1907,7 @@
       renderQuestionPreview();
 
       if (state.pendingMatchVictory.isTournamentFinal) {
-        setTimeout(() => announceTournamentChampion(winnerName), 750);
+        setTimeout(() => announceTournamentChampion(winnerName), 500);
       }
     }
 
@@ -1954,7 +1954,7 @@
       if (nextMatch && autoCallEl && autoCallEl.checked) {
         setTimeout(() => callCurrentMatchStudents(), 750);
       } else if (!nextMatch && (wasTournamentFinal || Bracket9.isFinished(state.results))) {
-        setTimeout(() => announceFinalPodium(), 700);
+        setTimeout(() => announceFinalPodium(), 500);
       }
     }
 
