@@ -736,6 +736,78 @@
       text-shadow: 0 2px 0 var(--navy-deep);
     }
 
+    /* === MODO ESPECIAL: GRANDE CAMPEÃ DO CAMPEONATO (APENAS ESCOLA CAMPEÃ + ROBOZINHA) === */
+    #screen-vitoria.is-champion {
+      gap: 24px;
+      position: relative;
+      transition: padding-left 0.45s ease;
+    }
+    @media (min-width: 960px) {
+      #screen-vitoria.is-champion {
+        padding-left: clamp(220px, 23vw, 330px);
+      }
+    }
+    #screen-vitoria.is-champion .vic-score-board,
+    #screen-vitoria.is-champion .vic-last-round,
+    #screen-vitoria.is-champion .vic-winner-sub {
+      display: none !important;
+    }
+    #screen-vitoria.is-champion .vic-tag {
+      background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+      color: var(--navy-deep);
+      border-color: var(--cream);
+      font-size: clamp(1.3rem, 2.4vw, 1.95rem);
+      padding: 10px 34px;
+      box-shadow: 0 6px 0 var(--navy-deep), 0 0 28px rgba(247, 201, 72, 0.55);
+    }
+    #screen-vitoria.is-champion .vic-winner-card {
+      width: 92%;
+      max-width: 860px;
+      padding: 40px 48px;
+      border-width: 6px;
+      gap: 16px;
+      box-shadow: 0 14px 0 var(--navy-deep), 0 0 68px rgba(247, 201, 72, 0.65);
+    }
+    .vic-trophy-big {
+      display: none;
+      font-size: clamp(3.4rem, 7vw, 5.2rem);
+      line-height: 1;
+      filter: drop-shadow(0 6px 10px rgba(11, 27, 59, 0.55));
+      animation: trophyBounce 1.4s ease-in-out infinite alternate;
+    }
+    #screen-vitoria.is-champion .vic-trophy-big { display: block; }
+    @keyframes trophyBounce {
+      from { transform: translateY(0) scale(1) rotate(-4deg); }
+      to { transform: translateY(-10px) scale(1.08) rotate(4deg); }
+    }
+    #screen-vitoria.is-champion .vic-winner-name {
+      font-size: clamp(3.1rem, 6.6vw, 5.4rem);
+    }
+    #championConfetti {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+    #screen-vitoria.is-champion #championConfetti { display: block; }
+    .confetti-piece {
+      position: absolute;
+      top: -24px;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      opacity: 0.92;
+      animation: confettiFall linear infinite;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.95; }
+      90% { opacity: 0.9; }
+      100% { transform: translateY(108vh) rotate(540deg); opacity: 0; }
+    }
+
     .waiting-next-text {
       font-family: 'Fredoka', sans-serif;
       font-size: clamp(1.55rem, 2.9vw, 2.3rem);
@@ -1049,7 +1121,17 @@
     .b-team.lose { opacity: 0.42; text-decoration: line-through; }
 
     /* === TELA 4: CLASSIFICAÇÃO / PÓDIO === */
-    #screen-classificacao { align-items: center; justify-content: center; gap: 18px; }
+    #screen-classificacao {
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: padding-left 0.45s ease;
+    }
+    @media (min-width: 960px) {
+      #screen-classificacao.with-presenter {
+        padding-left: clamp(200px, 20vw, 290px);
+      }
+    }
     .podium-title {
       font-family: 'Fredoka', sans-serif;
       font-size: clamp(2.2rem, 4vw, 3.2rem);
@@ -1058,7 +1140,7 @@
     }
     .podium-list {
       width: 100%;
-      max-width: 860px;
+      max-width: 840px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
@@ -1087,7 +1169,7 @@
     .podium-item.pos-3 { border-color: var(--gold-deep); font-size: 1.6rem; }
     .podium-pos { color: var(--gold); }
 
-    /* === APRESENTADORA ANIMADA FALANDO (ABERTURA E CHAMADA) === */
+    /* === APRESENTADORA ANIMADA FALANDO (ABERTURA, CHAMADA, CAMPEÃ E PÓDIO) === */
     .spot-team-box {
       transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
     }
@@ -1132,6 +1214,17 @@
     #presenterStage.mode-opening .presenter-wrap {
       height: clamp(295px, 48vh, 465px);
     }
+    #presenterStage.mode-champion .presenter-wrap {
+      height: clamp(310px, 52vh, 495px);
+      animation: celebrateBounce 1.15s ease-in-out infinite alternate;
+    }
+    #presenterStage.mode-podium .presenter-wrap {
+      height: clamp(255px, 42vh, 400px);
+    }
+    @keyframes celebrateBounce {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-10px) scale(1.03); }
+    }
     .presenter-glow {
       position: absolute;
       inset: 14% 4% 0 4%;
@@ -1140,6 +1233,10 @@
       filter: blur(14px);
       opacity: 0.5;
       z-index: 0;
+    }
+    #presenterStage.mode-champion .presenter-glow {
+      background: radial-gradient(circle, rgba(247, 201, 72, 0.72) 0%, rgba(255, 225, 125, 0.28) 50%, transparent 76%);
+      animation: glowPulse 0.9s ease-in-out infinite alternate;
     }
     #presenterStage.talking .presenter-glow {
       animation: glowPulse 1.2s ease-in-out infinite alternate;
@@ -1310,10 +1407,12 @@
 
     </section>
 
-    <!-- TELA 2B: VITÓRIA DA DISPUTA (AGUARDANDO NOVA DISPUTA) -->
+    <!-- TELA 2B: VITÓRIA DA DISPUTA (AGUARDANDO NOVA DISPUTA / GRANDE CAMPEÃ) -->
     <section id="screen-vitoria" class="screen">
+      <div id="championConfetti" aria-hidden="true"></div>
       <div class="vic-tag" id="vicMatchTag">🏆 FIM DA DISPUTA</div>
       <div class="vic-winner-card">
+        <div class="vic-trophy-big" aria-hidden="true">🏆</div>
         <div class="vic-label" id="vicWinnerLabel">🏆 ESCOLA VENCEDORA</div>
         <div class="vic-winner-name" id="vicWinnerName">Escola</div>
         <div class="vic-winner-sub" id="vicWinnerSub" style="display:none;"></div>
@@ -1622,6 +1721,14 @@
         }
       }
 
+      let activeMode = 'callout';
+      let holdChampion = false;
+
+      function setPodiumShift(on) {
+        const scr = document.getElementById('screen-classificacao');
+        if (scr) scr.classList.toggle('with-presenter', !!on);
+      }
+
       function resumeVideo() {
         const video = document.getElementById('presenterVideo');
         if (!video) return;
@@ -1640,7 +1747,10 @@
         if (!stage) return;
 
         active = true;
-        const mode = speechMode === 'opening' ? 'opening' : 'callout';
+        activeMode = (speechMode === 'opening' || speechMode === 'champion' || speechMode === 'podium')
+          ? speechMode
+          : 'callout';
+        holdChampion = (activeMode === 'champion');
         phase = '';
         gotBoundary = false;
         startedAt = Date.now();
@@ -1652,7 +1762,11 @@
         idxTab2 = text.indexOf('Tablet 2');
         idxEnd = text.indexOf('Podem vir');
 
-        stage.className = 'visible talking' + (mode === 'opening' ? ' mode-opening' : '');
+        const modeClass = activeMode === 'opening'
+          ? ' mode-opening'
+          : (activeMode === 'champion' ? ' mode-champion' : (activeMode === 'podium' ? ' mode-podium' : ''));
+        stage.className = 'visible talking' + modeClass;
+        setPodiumShift(activeMode === 'podium');
         applyPhase('intro');
 
         if (video) {
@@ -1662,17 +1776,44 @@
         }
 
         // Fallback por tempo estimado para destacar os cards caso a voz não dispare onboundary
-        phaseTimer = setInterval(() => {
-          if (!active || gotBoundary) return;
-          const ratio = Math.min(1, (Date.now() - startedAt) / Math.max(2500, estimatedMs));
-          updatePhaseFromChar(Math.floor(ratio * totalLen));
-        }, 160);
+        if (activeMode === 'opening' || activeMode === 'callout') {
+          phaseTimer = setInterval(() => {
+            if (!active || gotBoundary) return;
+            const ratio = Math.min(1, (Date.now() - startedAt) / Math.max(2500, estimatedMs));
+            updatePhaseFromChar(Math.floor(ratio * totalLen));
+          }, 160);
+        }
+      }
+
+      function showChampionIdle() {
+        const stage = document.getElementById('presenterStage');
+        const video = document.getElementById('presenterVideo');
+        if (!stage) return;
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        holdChampion = true;
+        activeMode = 'champion';
+        stage.className = 'visible mode-champion';
+        setPodiumShift(false);
+        if (video) {
+          video.muted = true;
+          video.playbackRate = 0.95;
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      }
+
+      function releaseChampionHold() {
+        if (!holdChampion) return;
+        holdChampion = false;
+        if (!active) stop(true);
       }
 
       function onWordBoundary(charIndex) {
         if (!active) return;
         gotBoundary = true;
-        updatePhaseFromChar(charIndex);
+        if (activeMode === 'opening' || activeMode === 'callout') {
+          updatePhaseFromChar(charIndex);
+        }
         resumeVideo();
 
         if (pauseSilenceTimer) clearTimeout(pauseSilenceTimer);
@@ -1694,25 +1835,42 @@
 
         const stage = document.getElementById('presenterStage');
         const video = document.getElementById('presenterVideo');
+        if (!stage) return;
+        stage.classList.remove('talking');
+
+        // Na tela da Grande Campeã, a robozinha continua comemorando até o operador mudar de tela
+        const stayOnChampion = !immediate && holdChampion &&
+          currentState.view === 'vitoria' &&
+          currentState.pendingMatchVictory &&
+          currentState.pendingMatchVictory.isTournamentFinal;
+
+        if (stayOnChampion) {
+          showChampionIdle();
+          return;
+        }
+
         if (video) {
           try {
             video.pause();
             video.currentTime = 0;
           } catch (e) {}
         }
-        if (!stage) return;
-        stage.classList.remove('talking');
 
         if (immediate) {
-          stage.classList.remove('visible', 'mode-opening');
+          holdChampion = false;
+          setPodiumShift(false);
+          stage.classList.remove('visible', 'mode-opening', 'mode-champion', 'mode-podium');
         } else {
+          const delayMs = activeMode === 'podium' ? 1600 : 450;
           hideTimer = setTimeout(() => {
-            stage.classList.remove('visible', 'mode-opening');
-          }, 450);
+            holdChampion = false;
+            setPodiumShift(false);
+            stage.classList.remove('visible', 'mode-opening', 'mode-champion', 'mode-podium');
+          }, delayMs);
         }
       }
 
-      return { start, onWordBoundary, stop };
+      return { start, onWordBoundary, stop, showChampionIdle, releaseChampionHold };
     })();
 
     function stopSpeech() {
@@ -1730,7 +1888,12 @@
       PresenterAnim.stop(true);
       if (!text) return;
 
-      const usePresenter = !!showPresenter && (speechMode === 'opening' || speechMode === 'callout');
+      const usePresenter = !!showPresenter && (
+        speechMode === 'opening' ||
+        speechMode === 'callout' ||
+        speechMode === 'champion' ||
+        speechMode === 'podium'
+      );
 
       const utter = new SpeechSynthesisUtterance(text);
       window._activeUtterance = utter;
@@ -1943,6 +2106,14 @@
       renderVitoria();
       renderBracket();
       renderPodium();
+
+      const isOnChampionScreen =
+        s.view === 'vitoria' &&
+        s.pendingMatchVictory &&
+        s.pendingMatchVictory.isTournamentFinal;
+      if (!isOnChampionScreen) {
+        PresenterAnim.releaseChampionHold();
+      }
     }
 
     function renderAll() {
@@ -2026,16 +2197,48 @@
       }
     }
 
-    function renderVitoria() {
-      const v = currentState.pendingMatchVictory;
-      if (!v) return;
+    function ensureChampionConfetti() {
+      const box = document.getElementById('championConfetti');
+      if (!box || box.childElementCount > 0) return;
+      const colors = ['#F7C948', '#E23447', '#5BB2E6', '#4ADE80', '#FFFDF5', '#F97316'];
+      let html = '';
+      for (let i = 0; i < 34; i++) {
+        const left = ((i * 29 + 7) % 98);
+        const dur = (3.4 + (i % 5) * 0.7).toFixed(2);
+        const delay = (-((i * 0.43) % 4.5)).toFixed(2);
+        const size = 10 + (i % 4) * 3;
+        const col = colors[i % colors.length];
+        html += `<span class="confetti-piece" style="left:${left}%; width:${size}px; height:${Math.round(size * 0.65)}px; background:${col}; animation-duration:${dur}s; animation-delay:${delay}s;"></span>`;
+      }
+      box.innerHTML = html;
+    }
 
-      document.getElementById('vicMatchTag').textContent = v.isTournamentFinal
-        ? `🏆 FIM DA GRANDE FINAL (${getCategoryLabel()}) — ${v.matchLabel}`
-        : `🏆 FIM DA DISPUTA (${getCategoryLabel()}) — ${v.matchLabel}`;
-      document.getElementById('vicWinnerLabel').textContent = v.isTournamentFinal
-        ? `🏆 GRANDE CAMPEÃ DO ${getCategoryLabel().toUpperCase()}`
-        : '🏆 ESCOLA VENCEDORA';
+    function renderVitoria() {
+      const scr = document.getElementById('screen-vitoria');
+      const v = currentState.pendingMatchVictory;
+      if (!v) {
+        if (scr) scr.classList.remove('is-champion');
+        return;
+      }
+
+      const isChamp = !!v.isTournamentFinal;
+      if (scr) scr.classList.toggle('is-champion', isChamp);
+
+      if (isChamp) {
+        ensureChampionConfetti();
+        document.getElementById('vicMatchTag').textContent = `🏆 GRANDE CAMPEÃ — ${getCategoryLabel().toUpperCase()}`;
+        document.getElementById('vicWinnerLabel').textContent = '🎉 ESCOLA CAMPEÃ DO DESAFIO DA TABUADA';
+        document.getElementById('vicWinnerName').textContent = v.winnerName;
+        document.getElementById('vicWinnerSub').style.display = 'none';
+        document.getElementById('vicWaitHint').textContent = '🎉 Parabéns! Aguardando o operador exibir o Pódio Final...';
+        if (currentState.view === 'vitoria' && !window._activeUtterance) {
+          PresenterAnim.showChampionIdle();
+        }
+        return;
+      }
+
+      document.getElementById('vicMatchTag').textContent = `🏆 FIM DA DISPUTA (${getCategoryLabel()}) — ${v.matchLabel}`;
+      document.getElementById('vicWinnerLabel').textContent = '🏆 ESCOLA VENCEDORA';
       document.getElementById('vicWinnerName').textContent = v.winnerName;
 
       const subEl = document.getElementById('vicWinnerSub');
@@ -2068,9 +2271,7 @@
         lastBox.className = 'vic-last-round';
       }
 
-      document.getElementById('vicWaitHint').textContent = v.isTournamentFinal
-        ? '⏳ Aguardando o operador exibir o Pódio Final...'
-        : '⏳ Aguardando o operador clicar em "Nova Disputa"...';
+      document.getElementById('vicWaitHint').textContent = '⏳ Aguardando o operador clicar em "Nova Disputa"...';
     }
 
     function renderQuiz() {
